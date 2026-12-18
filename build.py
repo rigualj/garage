@@ -48,6 +48,10 @@ STATUS_CLASSES = {
     "available": "status-available",
     "pending": "status-pending",
     "sold": "status-sold",
+    "open to offers": "status-inquire",
+    "inquire only": "status-inquire",
+    "inquire": "status-inquire",
+    "feeler": "status-inquire",
 }
 
 
@@ -528,14 +532,14 @@ def render_page_shell(
 
 
 def render_garage_index(garage: dict, entries: list[dict]) -> str:
-    cards: list[str] = []
-    for item in entries:
+    def build_card(item: dict) -> str:
         car = item["car"]
         slug = item["slug"]
         photos = item["photos"]
         title = car_title(car)
         trim = (car.get("trim") or "").strip()
         price_str = format_price(car.get("price"))
+        price_text = (car.get("price_text") or "").strip()
         mileage_str = format_mileage(car.get("mileage"))
         location = (car.get("location") or "").strip()
         subtitle = (car.get("subtitle") or "").strip()
@@ -551,13 +555,18 @@ def render_garage_index(garage: dict, entries: list[dict]) -> str:
             media_html = '<div class="card-placeholder"><span>Photos coming soon</span></div>'
 
         meta_bits = [b for b in [mileage_str, location] if b]
-        price_html = (
-            f'<span class="card-price">{e(price_str)}</span>'
-            if price_str
-            else '<span class="card-price price-tbd">Price TBD</span>'
-        )
+        if price_str:
+            price_html = f'<span class="card-price">{e(price_str)}</span>'
+        elif price_text:
+            price_html = f'<span class="card-price price-inquire">{e(price_text)}</span>'
+        else:
+            price_html = '<span class="card-price price-tbd">Price TBD</span>'
 
-        cards.append(
+        trim_html = f' <span class="card-trim">{e(trim)}</span>' if trim else ""
+        sub_html = f'<p class="card-sub">{e(subtitle)}</p>' if subtitle else ""
+        meta_html = f'<p class="card-meta">{e(" • ".join(meta_bits))}</p>' if meta_bits else ""
+
+        return (
             f"""      <a class="car-card" href="./{e(slug)}/">
         <div class="card-media">
           {media_html}
@@ -565,26 +574,52 @@ def render_garage_index(garage: dict, entries: list[dict]) -> str:
         </div>
         <div class="card-body">
           <div class="card-top">
-            <h2 class="card-title">{e(title)}{f' <span class="card-trim">{e(trim)}</span>' if trim else ''}</h2>
+            <h2 class="card-title">{e(title)}{trim_html}</h2>
             {price_html}
           </div>
-          {f'<p class="card-sub">{e(subtitle)}</p>' if subtitle else ''}
-          {f'<p class="card-meta">{e(" • ".join(meta_bits))}</p>' if meta_bits else ''}
+          {sub_html}
+          {meta_html}
         </div>
       </a>"""
         )
 
-    if cards:
-        count_label = f"{len(cards)} vehicle{'s' if len(cards) != 1 else ''} listed"
-        grid_html = f"""    <section class="container garage-section">
+    primary = [x for x in entries if x["car"].get("priority") != "secondary"]
+    secondary = [x for x in entries if x["car"].get("priority") == "secondary"]
+
+    sections: list[str] = []
+    if primary:
+        cards = [build_card(x) for x in primary]
+        count_label = f"{len(cards)} vehicle{'s' if len(cards) != 1 else ''} actively for sale"
+        single_cls = " car-grid-single" if len(cards) == 1 else ""
+        sections.append(
+            f"""    <section class="container garage-section">
       <div class="garage-intro">
         <h1>Vehicles For Sale</h1>
         <p class="muted">{e(count_label)}</p>
       </div>
-      <div class="car-grid{ ' car-grid-single' if len(cards) == 1 else '' }">
+      <div class="car-grid{single_cls}">
 {chr(10).join(cards)}
       </div>
     </section>"""
+        )
+
+    if secondary:
+        cards = [build_card(x) for x in secondary]
+        single_cls = " car-grid-single" if len(cards) == 1 else ""
+        sections.append(
+            f"""    <section class="container garage-section garage-section-secondary">
+      <div class="garage-intro">
+        <h2 class="garage-subhead">Also in the Garage &mdash; Open to Offers</h2>
+        <p class="muted">Not actively for sale; will entertain the right offer</p>
+      </div>
+      <div class="car-grid{single_cls}">
+{chr(10).join(cards)}
+      </div>
+    </section>"""
+        )
+
+    if sections:
+        grid_html = "\n".join(sections)
     else:
         grid_html = """    <section class="container garage-section">
       <div class="empty-state">
@@ -616,7 +651,14 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
     full_title = f"{title} {trim}".strip()
     subtitle = (car.get("subtitle") or "").strip()
     price_str = format_price(car.get("price"))
+    price_text = (car.get("price_text") or "").strip()
     price_note = (car.get("price_note") or "").strip()
+    listing_note = (car.get("listing_note") or "").strip()
+    cta_empty_label = (car.get("cta_empty_label") or "Facebook Ad Coming Soon").strip()
+    contact_hint = (
+        car.get("contact_hint")
+        or "Questions or want to schedule a time to see it? Send a message directly through the Facebook Marketplace ad."
+    ).strip()
     mileage_str = format_mileage(car.get("mileage"))
     mileage_note = (car.get("mileage_note") or "").strip()
     location = (car.get("location") or "").strip()
@@ -629,7 +671,7 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
                 f'<a class="btn btn-primary {extra_cls}" href="{e(fb_url)}" '
                 f'target="_blank" rel="noopener noreferrer">{e(label)}</a>'
             )
-        return f'<span class="btn btn-disabled {extra_cls}" aria-disabled="true">Facebook Ad Coming Soon</span>'
+        return f'<span class="btn btn-disabled {extra_cls}" aria-disabled="true">{e(cta_empty_label)}</span>'
 
     # Gallery / hero
     if photos:
@@ -900,13 +942,20 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
         nav_links.append(f'<a href="#photos">Photos ({len(photos)})</a>')
     jump_nav = f'<nav class="jump-nav" aria-label="Listing sections">{"".join(nav_links)}</nav>' if nav_links else ""
 
-    price_block = (
-        f'<div class="price-val">{e(price_str)}</div>'
-        if price_str
-        else '<div class="price-val price-tbd">Price TBD</div>'
-    )
+    if price_str:
+        price_block = f'<div class="price-val">{e(price_str)}</div>'
+    elif price_text:
+        price_block = f'<div class="price-val price-inquire">{e(price_text)}</div>'
+    else:
+        price_block = '<div class="price-val price-tbd">Price TBD</div>'
     if price_note:
         price_block += f'<div class="price-note">{e(price_note)}</div>'
+
+    notice_html = (
+        f'<div class="container"><div class="listing-notice">{e(listing_note)}</div></div>'
+        if listing_note
+        else ""
+    )
 
     body_html = f"""    <div class="container breadcrumb-row">
       <a class="back-link" href="../">&larr; Back to garage</a>
@@ -927,6 +976,8 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
         {cta_button()}
       </div>
     </section>
+
+{notice_html}
 
 {hero_html}
 
@@ -951,7 +1002,7 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
             {f'<p class="muted contact-meta">{e(" • ".join(b for b in [mileage_str, location] if b))}</p>' if (mileage_str or location) else ''}
             {cta_button("View on Facebook Marketplace", "btn-block")}
             <button type="button" class="btn btn-secondary btn-block" data-copy-link>Copy listing link</button>
-            <p class="contact-hint">Questions or want to schedule a time to see it? Send a message directly through the Facebook Marketplace ad.</p>
+            <p class="contact-hint">{e(contact_hint)}</p>
           </div>
         </aside>
       </div>
@@ -959,7 +1010,7 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
 
     <div class="mobile-bar">
       <div class="mobile-bar-price">
-        <strong>{e(price_str or "Price TBD")}</strong>
+        <strong>{e(price_str or price_text or "Price TBD")}</strong>
         {f'<span>{e(mileage_str)}</span>' if mileage_str else ''}
       </div>
       {cta_button("Message on FB", "btn-sm")}
@@ -987,7 +1038,7 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
     site_url = (garage.get("site_url") or "").rstrip("/")
     og_image = f"{site_url}/{slug}/{photos[0]['full']}" if (site_url and photos) else ""
     og_url = f"{site_url}/{slug}/" if site_url else ""
-    desc_bits = [b for b in [full_title, price_str, mileage_str, location] if b]
+    desc_bits = [b for b in [full_title, price_str or price_text, mileage_str, location] if b]
 
     return render_page_shell(
         title=f"{full_title} — {garage.get('title') or 'Garage'}",
@@ -1019,6 +1070,13 @@ def main() -> int:
     garage = json.loads(GARAGE_JSON.read_text(encoding="utf-8"))
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
+
+    custom_domain = (garage.get("custom_domain") or "").strip()
+    cname_path = DOCS_DIR / "CNAME"
+    if custom_domain:
+        cname_path.write_text(f"{custom_domain}\n", encoding="utf-8")
+    elif cname_path.exists():
+        cname_path.unlink()
 
     # Copy shared assets into docs/assets/
     assets_out = DOCS_DIR / "assets"

@@ -135,6 +135,11 @@ button {
   color: #3f3f46;
 }
 
+.status-inquire {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
 .loc-pill {
   font-size: 0.82rem;
   color: var(--muted);
@@ -232,6 +237,16 @@ button {
 
 .garage-intro p {
   margin: 0;
+}
+
+.garage-section-secondary {
+  padding-top: 40px;
+}
+
+.garage-subhead {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
 }
 
 .car-grid {
@@ -334,6 +349,27 @@ button {
 .price-tbd {
   color: var(--muted);
   font-weight: 600;
+}
+
+.price-inquire {
+  color: #3730a3;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.title-bar .price-inquire,
+.contact-price .price-inquire {
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+}
+
+.listing-notice {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #312e81;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 0.92rem;
+  margin-bottom: 16px;
 }
 
 .card-sub {
