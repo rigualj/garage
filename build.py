@@ -495,6 +495,7 @@ def render_page_shell(
         og_tags.append(f'<meta property="og:url" content="{e(og_url)}">')
 
     footer_note = garage.get("footer_note") or ""
+    footer_subnote = garage.get("footer_subnote") or ""
     garage_title = garage.get("title") or "Garage"
 
     return f"""<!DOCTYPE html>
@@ -522,6 +523,7 @@ def render_page_shell(
   <footer class="site-footer">
     <div class="container">
       {f'<p>{e(footer_note)}</p>' if footer_note else ''}
+      {f'<p class="footer-subnote">{e(footer_subnote)}</p>' if footer_subnote else ''}
     </div>
   </footer>
   {extra_body_end}

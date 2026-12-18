@@ -108,6 +108,12 @@ button {
   margin: 0;
 }
 
+.site-footer .footer-subnote {
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: #8b9099;
+}
+
 /* Badges */
 .badge {
   display: inline-flex;
