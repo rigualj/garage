@@ -257,11 +257,18 @@ button {
 
 .car-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 22px;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 720px) {
+  .car-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .car-grid-single {
+  grid-template-columns: 1fr;
   max-width: 560px;
 }
 

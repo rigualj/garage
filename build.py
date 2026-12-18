@@ -585,43 +585,17 @@ def render_garage_index(garage: dict, entries: list[dict]) -> str:
       </a>"""
         )
 
-    primary = [x for x in entries if x["car"].get("priority") != "secondary"]
-    secondary = [x for x in entries if x["car"].get("priority") == "secondary"]
-
-    sections: list[str] = []
-    if primary:
-        cards = [build_card(x) for x in primary]
-        count_label = f"{len(cards)} vehicle{'s' if len(cards) != 1 else ''} actively for sale"
+    if entries:
+        cards = [build_card(x) for x in entries]
         single_cls = " car-grid-single" if len(cards) == 1 else ""
-        sections.append(
-            f"""    <section class="container garage-section">
+        grid_html = f"""    <section class="container garage-section">
       <div class="garage-intro">
-        <h1>Vehicles For Sale</h1>
-        <p class="muted">{e(count_label)}</p>
+        <h1>In the Garage</h1>
       </div>
       <div class="car-grid{single_cls}">
 {chr(10).join(cards)}
       </div>
     </section>"""
-        )
-
-    if secondary:
-        cards = [build_card(x) for x in secondary]
-        single_cls = " car-grid-single" if len(cards) == 1 else ""
-        sections.append(
-            f"""    <section class="container garage-section garage-section-secondary">
-      <div class="garage-intro">
-        <h2 class="garage-subhead">Also in the Garage &mdash; Open to Offers</h2>
-        <p class="muted">Not actively for sale; will entertain the right offer</p>
-      </div>
-      <div class="car-grid{single_cls}">
-{chr(10).join(cards)}
-      </div>
-    </section>"""
-        )
-
-    if sections:
-        grid_html = "\n".join(sections)
     else:
         grid_html = """    <section class="container garage-section">
       <div class="empty-state">
