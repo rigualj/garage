@@ -1,0 +1,11 @@
+# Raw unresized photos (never commit — keeps GPS/EXIF and large files out of git)
+inbox/*
+!inbox/.gitkeep
+inbox/*/*
+!inbox/*/.gitkeep
+
+# macOS & Python junk
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
