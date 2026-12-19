@@ -65,9 +65,11 @@
     "Interior Color": "Black / Lunar Silver Leather",
     "Title Status": "Clean Wisconsin title (no lien)",
     "Keys": "2 Comfort Access Keys",
-    "Accidents": "",
-    "Owners": "",
-    "VIN": "",
+    "Accidents": "None known",
+    "Owners": "4+",
+    "VIN": "WAUBGAFL6EA008159",
+    "Tires": "Continental DWS06",
+    "Brakes": "Good (done ~16k miles ago)",
     "Fuel Type": "E40 (current tune; selectable at pickup)"
   },
   "performance": {
