@@ -176,6 +176,17 @@ button {
   margin: 0;
 }
 
+.site-footer .footer-tagline {
+  font-size: 0.92rem;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.site-footer .footer-note {
+  margin-top: 2px;
+}
+
 .site-footer .footer-listing {
   margin-top: 8px;
   font-size: 0.85rem;
@@ -559,8 +570,20 @@ button {
 
 .title-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+}
+
+.title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icon {
+  flex: none;
 }
 
 .price-box {

@@ -1,9 +1,11 @@
 {
   "title": "Wiscarsin",
-  "subtitle": "Private-party vehicles & parts — Chippewa Falls, WI",
+  "subtitle": "An automotive showcase for enthusiast vehicles and parts in the Midwest.",
   "site_url": "https://wiscars.in",
   "custom_domain": "wiscars.in",
-  "footer_note": "Private-party sales only. All vehicles and parts sold as-is. Reach out via Facebook Marketplace or email sales@wiscars.in.",
+  "footer_tagline": "An automotive showcase for enthusiast vehicles and parts in the Midwest.",
+  "footer_note": "Private-party sales only; all vehicles and parts sold as-is. Sales inquiries:",
+  "footer_sales_email": "sales@wiscars.in",
   "footer_listing_note": "Interested in listing your vehicle or parts on Wiscarsin? Email",
   "footer_listing_email": "info@wiscars.in",
   "footer_subnote": "Select automotive & local domain names are also available for purchase — inquire at",

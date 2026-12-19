@@ -503,6 +503,34 @@ BRAND_MARK_SVG = """<svg class="brand-mark" viewBox="0 0 64 64" width="32" heigh
 </svg>"""
 
 
+IG_ICON_SVG = (
+    '<svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>'
+    '<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>'
+    '<line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>'
+    "</svg>"
+)
+
+
+def parse_instagram(raw: str) -> tuple[str, str]:
+    """Accept '@handle', 'handle', or full Instagram URL; return (https_url, display_label)."""
+    val = (raw or "").strip()
+    if not val:
+        return ("", "")
+    if val.startswith(("http://", "https://")):
+        url = safe_url(val)
+        if not url:
+            return ("", "")
+        parts = [p for p in urlparse(url).path.split("/") if p]
+        handle = parts[0].lstrip("@") if parts else ""
+        return (url, f"@{handle}" if handle else "Instagram")
+    handle = val.lstrip("@").strip("/")
+    if not handle or not re.fullmatch(r"[A-Za-z0-9._]+", handle):
+        return ("", "")
+    return (f"https://instagram.com/{handle}", f"@{handle}")
+
+
 def render_brand_wordmark(title: str) -> str:
     if title.strip().lower() in ("wiscarsin", "wiscars.in"):
         return '<span class="brand-wordmark">WISCARS<span class="brand-tld">.IN</span></span>'
@@ -533,12 +561,24 @@ def render_page_shell(
     if og_url:
         og_tags.append(f'<meta property="og:url" content="{e(og_url)}">')
 
+    footer_tagline = (garage.get("footer_tagline") or "").strip()
     footer_note = garage.get("footer_note") or ""
+    footer_sales_email = (garage.get("footer_sales_email") or "").strip()
     footer_listing_note = garage.get("footer_listing_note") or ""
     footer_listing_email = (garage.get("footer_listing_email") or "").strip()
     footer_subnote = garage.get("footer_subnote") or ""
     footer_email = (garage.get("footer_email") or "").strip()
     garage_title = garage.get("title") or "Wiscarsin"
+
+    sales_note_html = ""
+    if footer_note or footer_sales_email:
+        s_href = f"mailto:{footer_sales_email}?subject={quote('Wiscarsin Sales Inquiry')}"
+        s_link = (
+            f' <a class="footer-link" href="{e(s_href)}">{e(footer_sales_email)}</a>'
+            if footer_sales_email
+            else ""
+        )
+        sales_note_html = f'<p class="footer-note">{e(footer_note)}{s_link}</p>'
 
     listing_html = ""
     if footer_listing_note or footer_listing_email:
@@ -599,7 +639,8 @@ def render_page_shell(
   <footer class="site-footer">
     <div class="container">
       <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
-      {f'<p>{e(footer_note)}</p>' if footer_note else ''}
+      {f'<p class="footer-tagline">{e(footer_tagline)}</p>' if footer_tagline else ''}
+      {sales_note_html}
       {listing_html}
       {subnote_html}
     </div>
@@ -726,6 +767,7 @@ def render_car_page(
     mileage_note = (car.get("mileage_note") or "").strip()
     location = (car.get("location") or "").strip()
     fb_url = safe_url(car.get("facebook_url") or "")
+    ig_url, ig_label = parse_instagram(car.get("instagram") or car.get("instagram_url") or "")
     contact_email = (car.get("contact_email") or "").strip()
     email_subject = (car.get("email_subject") or f"{full_title} Inquiry").strip()
     mailto_href = f"mailto:{contact_email}?subject={quote(email_subject)}" if contact_email else ""
@@ -746,6 +788,19 @@ def render_car_page(
     secondary_email_btn = (
         f'<a class="btn btn-secondary btn-block" href="{e(mailto_href)}">Email {e(contact_email)}</a>'
         if (fb_url and mailto_href)
+        else ""
+    )
+
+    ig_header_btn = (
+        f'<a class="btn btn-secondary" href="{e(ig_url)}" target="_blank" rel="noopener noreferrer">'
+        f"{IG_ICON_SVG}<span>{e(ig_label)}</span></a>"
+        if ig_url
+        else ""
+    )
+    ig_sidebar_btn = (
+        f'<a class="btn btn-secondary btn-block" href="{e(ig_url)}" target="_blank" rel="noopener noreferrer">'
+        f"{IG_ICON_SVG}<span>Instagram ({e(ig_label)})</span></a>"
+        if ig_url
         else ""
     )
 
@@ -1063,7 +1118,10 @@ def render_car_page(
       </div>
       <div class="title-right">
         <div class="price-box">{price_block}</div>
-        {cta_button()}
+        <div class="title-actions">
+          {cta_button()}
+          {ig_header_btn}
+        </div>
       </div>
     </section>
 
@@ -1092,6 +1150,7 @@ def render_car_page(
             {f'<p class="muted contact-meta">{e(" • ".join(b for b in [mileage_str, location] if b))}</p>' if (mileage_str or location) else ''}
             {cta_button("View on Facebook Marketplace", "btn-block")}
             {secondary_email_btn}
+            {ig_sidebar_btn}
             <button type="button" class="btn btn-secondary btn-block" data-copy-link>Copy listing link</button>
             <p class="contact-hint">{e(contact_hint)}</p>
           </div>
@@ -1284,6 +1343,19 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
         if (fb_url and mailto_href)
         else ""
     )
+    ig_url, ig_label = parse_instagram(part.get("instagram") or part.get("instagram_url") or "")
+    ig_header_btn = (
+        f'<a class="btn btn-secondary" href="{e(ig_url)}" target="_blank" rel="noopener noreferrer">'
+        f"{IG_ICON_SVG}<span>{e(ig_label)}</span></a>"
+        if ig_url
+        else ""
+    )
+    ig_sidebar_btn = (
+        f'<a class="btn btn-secondary btn-block" href="{e(ig_url)}" target="_blank" rel="noopener noreferrer">'
+        f"{IG_ICON_SVG}<span>Instagram ({e(ig_label)})</span></a>"
+        if ig_url
+        else ""
+    )
 
     if photos:
         hero = photos[0]
@@ -1403,7 +1475,10 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
       </div>
       <div class="title-right">
         <div class="price-box">{price_block}</div>
-        {cta_button()}
+        <div class="title-actions">
+          {cta_button()}
+          {ig_header_btn}
+        </div>
       </div>
     </section>
 
@@ -1424,6 +1499,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
             {f'<p class="muted contact-meta">{e(" • ".join(b for b in [condition, location] if b))}</p>' if (condition or location) else ''}
             {cta_button("View on Facebook Marketplace", "btn-block")}
             {secondary_email_btn}
+            {ig_sidebar_btn}
             <button type="button" class="btn btn-secondary btn-block" data-copy-link>Copy listing link</button>
             <p class="contact-hint">{e(contact_hint)}</p>
           </div>
