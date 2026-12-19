@@ -9,11 +9,11 @@
   "trim": "Prestige",
   "subtitle": "C7.5 • 4.0T Twin-Turbo V8 • Stage 1 E85 • quattro",
   "price": null,
-  "price_text": "Open to Offers",
-  "price_note": "Not actively listed — serious offers only",
-  "listing_note": "Note: This S6 is not actively for sale right now (I'm prioritizing selling the 2014 S4 first), so I'm only entertaining serious inquiries if the offer is right.",
+  "price_text": "$24k–$26k",
+  "price_note": "Not actively listed — serious offers in this range",
+  "listing_note": "Not actively for sale — the S4 goes first. That said, I'd consider offers in the $24,000–$26,000 range from a buyer who knows what a Stage 1 E85 C7.5 is. Offers well under that won't get a reply, and I'm in no hurry.",
   "cta_empty_label": "Not Actively Listed",
-  "contact_hint": "Not currently posted as an active listing. Serious inquiries and strong offers are welcome at sales@wiscars.in.",
+  "contact_hint": "Not actively listed — serious inquiries in the $24,000–$26,000 range are welcome at sales@wiscars.in.",
   "mileage": 105000,
   "mileage_note": "approx.",
   "location": "Chippewa Falls, WI",
@@ -52,16 +52,19 @@
     "Chassis": "C7.5",
     "Trim": "Prestige",
     "Engine": "4.0L Twin-Turbo V8 (4.0T)",
+    "Transmission": "7-Speed S tronic DSG",
     "Drivetrain": "quattro AWD",
     "Exterior Color": "Daytona Gray Metallic",
     "Interior Color": "Black Leather",
     "Owners": "2 (formerly 1-owner CA car)",
+    "Accidents": "",
     "Keys": "2 Comfort Access Keys",
     "Title Status": "",
+    "VIN": "",
     "Fuel Type": "E85 (currently on IE Stage 1 E85)"
   },
   "performance": {
-    "summary": "Minimally modified 4.0T twin-turbo V8 running Integrated Engineering's Stage 1 E85 tune alongside an ECS Tuning intake and X-pipe (center resonator delete). Both Integrated Engineering and Jackal Motorsports Stage 1 tunes are available on this vehicle's VIN. Per IE's published figures for Stage 1 E85 with an upgraded intake: 652 HP and 760 lb-ft of torque.",
+    "summary": "Minimally modified 4.0T twin-turbo V8 running Integrated Engineering's Stage 1 E85 tune alongside an ECS Tuning intake and X-pipe (center resonator delete). Both Integrated Engineering and Jackal Motorsports Stage 1 tunes are available on this vehicle's VIN. Note: Performance figures below (652 hp / 760 lb-ft, ~3.0-sec 0–60) are Integrated Engineering's published Stage 1 E85 ratings and estimates — not independently dyno-verified on this car.",
     "stats": [
       { "label": "Horsepower", "value": "652 hp", "note": "IE Stage 1 E85 (w/ intake)" },
       { "label": "Torque", "value": "760 lb-ft", "note": "IE published rating" },
@@ -88,7 +91,9 @@
     "Two comfort access keys included, tinted windows, and all-weather floor mats",
     "No check engine lights"
   ],
-  "known_flaws": [],
+  "known_flaws": [
+    "No known cosmetic or mechanical flaws — exceptionally clean inside and out for ~105k miles, no check engine lights, always garage kept, and never seen snow or salt"
+  ],
   "maintenance": [
     { "date": "Full History", "item": "Full service records included" }
   ],

@@ -65,6 +65,8 @@
     "Interior Color": "Black / Lunar Silver Leather",
     "Title Status": "Clean Wisconsin title (no lien)",
     "Keys": "2 Comfort Access Keys",
+    "Accidents": "",
+    "Owners": "",
     "VIN": "",
     "Fuel Type": "E40 (current tune; selectable at pickup)"
   },
@@ -82,9 +84,16 @@
   },
   "overview": [
     "2014 Audi S4 (B8.5) Premium Plus finished in Monsoon Gray Metallic over Black and Lunar Silver two-tone leather, located in Chippewa Falls, WI with approximately 111k miles.",
-    "Built to Stage 2+ dual-pulley spec with a VastAZ Raceport ported supercharger, port-matched ECS Tuning throttle body, IE upper/lower pulleys, full ECS Tuning chassis bracing, X-pipe, and RSNav Series 4 widescreen display. Currently flashed on Integrated Engineering Stage 2+ E40; both IE and Jackal Motorsports Stage 2+ ECU + DSG tunes are available on this VIN (dongles are not included — pick your tune at pickup).",
+    "Built to Stage 2+ dual-pulley spec with a VastAZ Raceport ported supercharger, port-matched ECS Tuning throttle body, IE upper/lower pulleys, full ECS Tuning chassis bracing, X-pipe, and RSNav Series 4 widescreen display.",
     "Offered as-is at $19,000, including all parts currently on the car, all uninstalled parts (Snow Performance Stage 2 water-meth kit, CAP test pipes, and two trunk spoilers), and stock parts."
   ],
+  "ownership_notes": {
+    "title": "The Tune & Running Costs, in Plain English",
+    "paragraphs": [
+      "The car is currently tuned for E40 on Integrated Engineering Stage 2+ (ECU + DSG), and the flash dongles are not included in the sale. Both Integrated Engineering and Jackal Motorsports Stage 2+ ECU and DSG tunes are tied to this vehicle's VIN.",
+      "What that means in practice: if you keep it on E40, plan on blending E85 and 93 octane to roughly E40 at fill-ups. If you'd rather run straight 91/93 pump gas, I can flash a pump-gas file for you at pickup at no extra cost (switching maps again later just requires picking up your own IE or Jackal flash cable). I'm happy to walk a serious buyer through exactly what's on the car and what running or switching tunes involves before money changes hands — no surprises after."
+    ]
+  },
   "highlights": [
     "Clean Wisconsin title, no lien — no check engine lights",
     "Two comfort access keys included & tinted windows",

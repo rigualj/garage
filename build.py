@@ -561,13 +561,10 @@ def render_page_shell(
     if og_url:
         og_tags.append(f'<meta property="og:url" content="{e(og_url)}">')
 
-    footer_tagline = (garage.get("footer_tagline") or "").strip()
     footer_note = garage.get("footer_note") or ""
     footer_sales_email = (garage.get("footer_sales_email") or "").strip()
     footer_listing_note = garage.get("footer_listing_note") or ""
     footer_listing_email = (garage.get("footer_listing_email") or "").strip()
-    footer_subnote = garage.get("footer_subnote") or ""
-    footer_email = (garage.get("footer_email") or "").strip()
     garage_title = garage.get("title") or "Wiscarsin"
 
     sales_note_html = ""
@@ -583,34 +580,22 @@ def render_page_shell(
     listing_html = ""
     if footer_listing_note or footer_listing_email:
         l_href = f"mailto:{footer_listing_email}?subject={quote('Wiscarsin Listing Inquiry')}"
-        l_link = (
-            f' <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>'
+        pkg_link = f'<a class="footer-link" href="{e(asset_prefix)}list/">View listing packages</a>'
+        email_part = (
+            f' or email <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
             if footer_listing_email
-            else ""
+            else "."
         )
-        listing_html = f'<p class="footer-listing">{e(footer_listing_note)}{l_link}</p>'
+        listing_html = f'<p class="footer-listing">{e(footer_listing_note)} {pkg_link}{email_part}</p>'
 
-    subnote_html = ""
-    if footer_subnote or footer_email:
-        d_href = f"mailto:{footer_email}?subject={quote('Domain Inquiry')}"
-        email_link = (
-            f' <a class="footer-link" href="{e(d_href)}">{e(footer_email)}</a>'
-            if footer_email
-            else ""
-        )
-        subnote_html = f'<p class="footer-subnote">{e(footer_subnote)}{email_link}</p>'
-
+    cars_cls = ' class="nav-link is-active"' if active_nav == "cars" else ' class="nav-link"'
+    parts_cls = ' class="nav-link is-active"' if active_nav == "parts" else ' class="nav-link"'
+    list_cls = ' class="nav-link is-active"' if active_nav == "list" else ' class="nav-link"'
+    nav_items = [f'<a href="{e(home_href)}"{cars_cls}>Cars</a>']
     if has_parts:
-        cars_cls = ' class="nav-link is-active"' if active_nav == "cars" else ' class="nav-link"'
-        parts_cls = ' class="nav-link is-active"' if active_nav == "parts" else ' class="nav-link"'
-        header_right = (
-            f'<nav class="header-nav" aria-label="Primary">'
-            f'<a href="{e(home_href)}"{cars_cls}>Cars</a>'
-            f'<a href="{e(asset_prefix)}parts/"{parts_cls}>Parts</a>'
-            f"</nav>"
-        )
-    else:
-        header_right = f'<span class="header-sub">{e(garage.get("subtitle") or "")}</span>'
+        nav_items.append(f'<a href="{e(asset_prefix)}parts/"{parts_cls}>Parts</a>')
+    nav_items.append(f'<a href="{e(asset_prefix)}list/"{list_cls}>List a Car</a>')
+    header_right = f'<nav class="header-nav" aria-label="Primary">{"".join(nav_items)}</nav>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -639,10 +624,8 @@ def render_page_shell(
   <footer class="site-footer">
     <div class="container">
       <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
-      {f'<p class="footer-tagline">{e(footer_tagline)}</p>' if footer_tagline else ''}
       {sales_note_html}
       {listing_html}
-      {subnote_html}
     </div>
   </footer>
   {extra_body_end}
@@ -704,21 +687,30 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
       </a>"""
         )
 
+    home_headline = (garage.get("home_headline") or "Vehicles").strip()
+    home_subhead = (garage.get("home_subhead") or "").strip()
+    list_email = (garage.get("footer_listing_email") or "info@wiscars.in").strip()
+    list_mailto = f"mailto:{list_email}?subject={quote('Wiscarsin Listing Inquiry')}"
+
+    intro_html = f"""      <div class="home-hero">
+        <h1>{e(home_headline)}</h1>
+        {f'<p class="home-subhead">{e(home_subhead)} Want your car listed? <a class="inline-link" href="./list/">See packages</a> or email <a class="inline-link" href="{e(list_mailto)}">{e(list_email)}</a>.</p>' if home_subhead else ''}
+      </div>"""
+
     if entries:
         cards = [build_card(x) for x in entries]
         single_cls = " car-grid-single" if len(cards) == 1 else ""
         grid_html = f"""    <section class="container garage-section">
-      <div class="garage-intro">
-        <h1>Vehicles</h1>
-      </div>
+{intro_html}
       <div class="car-grid{single_cls}">
 {chr(10).join(cards)}
       </div>
     </section>"""
     else:
-        grid_html = """    <section class="container garage-section">
+        grid_html = f"""    <section class="container garage-section">
+{intro_html}
       <div class="empty-state">
-        <h1>No vehicles listed right now</h1>
+        <h2>No vehicles listed right now</h2>
         <p class="muted">Check back soon.</p>
       </div>
     </section>"""
@@ -909,7 +901,27 @@ def render_car_page(
         {dyno_html}
       </section>"""
 
-    # Specs table
+    # Ownership / plain-English notes (e.g., living with the tune)
+    own = car.get("ownership_notes") or {}
+    own_paras = [str(p).strip() for p in (own.get("paragraphs") or []) if str(p).strip()]
+    ownership_html = ""
+    if own_paras:
+        own_title = (own.get("title") or "Ownership Notes").strip()
+        p_tags = "".join(f"<p>{e(p)}</p>" for p in own_paras)
+        ownership_html = f"""      <section class="card section-card note-card" id="ownership-notes">
+        <h2>{e(own_title)}</h2>
+        <div class="prose">{p_tags}</div>
+      </section>"""
+
+    # Specs table (+ concise history strip for VIN/Title/Accidents/Owners/Keys)
+    history_keys = ["VIN", "Title Status", "Accidents", "Owners", "Keys"]
+    history_bits = [f"{k}: {str(specs[k]).strip()}" for k in history_keys if str(specs.get(k) or "").strip()]
+    history_bar = (
+        f'<div class="history-line">{e(" · ".join(history_bits))}</div>'
+        if history_bits
+        else ""
+    )
+
     spec_rows = [(k, str(v).strip()) for k, v in specs.items() if str(v or "").strip()]
     specs_html = ""
     if spec_rows:
@@ -918,7 +930,8 @@ def render_car_page(
             for k, v in spec_rows
         )
         specs_html = f"""      <section class="card section-card" id="specs">
-        <h2>Vehicle Specs</h2>
+        <h2>Vehicle Specs &amp; History</h2>
+        {history_bar}
         <dl class="specs-grid">{rows}</dl>
       </section>"""
 
@@ -1136,6 +1149,7 @@ def render_car_page(
         <div class="listing-main">
 {overview_html}
 {perf_html}
+{ownership_html}
 {mods_html}
 {lists_html}
 {specs_html}
@@ -1555,6 +1569,137 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
 
 
 # ---------------------------------------------------------------------------
+# List With Us page (/list/)
+# ---------------------------------------------------------------------------
+
+def render_list_page(garage: dict, has_parts: bool = False) -> str:
+    list_email = (garage.get("footer_listing_email") or "info@wiscars.in").strip()
+    site_url = (garage.get("site_url") or "").rstrip("/")
+
+    def pkg_mailto(subject: str) -> str:
+        return f"mailto:{list_email}?subject={quote(subject)}"
+
+    body_html = f"""    <section class="container list-page">
+      <div class="list-hero">
+        <span class="badge status-inquire">List on Wiscarsin</span>
+        <h1>Sell it like an enthusiast, not a classified ad.</h1>
+        <p class="list-lead">
+          WISCARS.IN is a handpicked showcase for enthusiast cars in Wisconsin. Every listing gets the treatment most private-party ads skip: a full photo gallery, categorized modifications, maintenance history, honest known-flaws disclosure, and specs a real buyer actually wants. Buyers deal directly with the seller &mdash; no dealer games, no pressure.
+        </p>
+      </div>
+
+      <section class="list-section" id="packages">
+        <h2 class="list-section-title">Packages</h2>
+        <div class="pkg-grid">
+          <div class="card pkg-card">
+            <div class="pkg-head">
+              <h3>Listing</h3>
+              <div class="pkg-price">$299</div>
+            </div>
+            <ul class="bullet-list list-good pkg-list">
+              <li>Full wiscars.in listing page (gallery, specs, mods, maintenance, flaws)</li>
+              <li>Written from your notes and records &mdash; you approve it before it goes live</li>
+              <li>Live for 90 days, with price and status updates included</li>
+              <li>Share-ready link for Marketplace, forums, and groups</li>
+            </ul>
+            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing Package ($299)'))}">Start with Listing</a>
+          </div>
+
+          <div class="card pkg-card pkg-featured">
+            <span class="pkg-pop-badge">Most Popular</span>
+            <div class="pkg-head">
+              <h3>Listing + Photography</h3>
+              <div class="pkg-price">$549</div>
+            </div>
+            <ul class="bullet-list list-good pkg-list">
+              <li>Everything in Listing</li>
+              <li>On-location photo shoot in the Chippewa Valley (30+ edited photos: exterior, interior, engine bay, details, flaws)</li>
+              <li>Same photographer standard as the cars on this site</li>
+            </ul>
+            <a class="btn btn-primary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Photography ($549)'))}">Book Listing + Shoot</a>
+          </div>
+
+          <div class="card pkg-card">
+            <div class="pkg-head">
+              <h3>Photography Only</h3>
+              <div class="pkg-price">$299</div>
+            </div>
+            <ul class="bullet-list list-good pkg-list">
+              <li>On-location shoot in the Chippewa Valley (30+ edited photos)</li>
+              <li>Delivered web-ready for your own ads anywhere</li>
+              <li>Same detail-focused standard as the cars on this site</li>
+            </ul>
+            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Photography Only ($299)'))}">Book Photography Only</a>
+          </div>
+        </div>
+
+        <div class="card section-card terms-card">
+          <p>
+            Travel beyond ~30 miles of Chippewa Falls is quoted per job. Fees are for listing and photography services and are due before work begins; they are not contingent on the vehicle selling. <strong>wiscars.in is not a dealer</strong> and does not negotiate sales or handle payment or titles &mdash; buyers and sellers deal directly with each other.
+          </p>
+        </div>
+      </section>
+
+      <section class="list-section">
+        <div class="card perf-card curated-card">
+          <div class="section-head">
+            <h2>Not every car gets listed.</h2>
+          </div>
+          <p class="perf-summary">
+            Handpicked means clean title (or honestly disclosed otherwise), real maintenance records, and a seller willing to disclose flaws up front. If it's not a fit, we'll say so before taking your money.
+          </p>
+        </div>
+      </section>
+
+      <section class="list-section" id="how-it-works">
+        <h2 class="list-section-title">How it works</h2>
+        <div class="steps-grid">
+          <div class="card step-card">
+            <span class="step-num">01</span>
+            <h3>Send your car details</h3>
+            <p>Email <a class="inline-link" href="{e(pkg_mailto('Wiscarsin Listing Inquiry'))}">{e(list_email)}</a> with the car, photos if you have them, and service records.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">02</span>
+            <h3>Confirm package &amp; schedule</h3>
+            <p>We agree on the package and shoot or listing date; service fee is paid up front.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">03</span>
+            <h3>Review &amp; approve</h3>
+            <p>We build your showcase page and send a preview &mdash; nothing goes live until you approve it.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">04</span>
+            <h3>Deal directly with buyers</h3>
+            <p>Share your link anywhere. Buyers contact you directly &mdash; you set the price, you close the deal.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="list-cta-box card section-card">
+        <div>
+          <h2>Ready to list your car?</h2>
+          <p class="muted">Send a quick note with year, make, model, mileage, and what makes it special.</p>
+        </div>
+        <a class="btn btn-primary" href="{e(pkg_mailto('Wiscarsin Listing Inquiry'))}">Email {e(list_email)}</a>
+      </section>
+    </section>"""
+
+    return render_page_shell(
+        title=f"List a Car — {garage.get('title') or 'Wiscarsin'}",
+        description="Sell your enthusiast car properly on Wiscarsin. Listing packages, photography, and transparent private-party showcases in Wisconsin.",
+        asset_prefix="../",
+        home_href="../",
+        garage=garage,
+        body_html=body_html,
+        og_url=f"{site_url}/list/" if site_url else "",
+        has_parts=has_parts,
+        active_nav="list",
+    )
+
+
+# ---------------------------------------------------------------------------
 # Main build
 # ---------------------------------------------------------------------------
 
@@ -1644,9 +1789,13 @@ def main() -> int:
             print(f"  -> docs/parts/{item['slug']}/index.html ({len(item['photos'])} photos)")
         (parts_out_root / "index.html").write_text(render_parts_index(garage, part_entries), encoding="utf-8")
 
+    list_out = DOCS_DIR / "list"
+    list_out.mkdir(parents=True, exist_ok=True)
+    (list_out / "index.html").write_text(render_list_page(garage, has_parts=has_parts), encoding="utf-8")
+
     index_html = render_garage_index(garage, entries, has_parts=has_parts)
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"[done] Built {len(entries)} car(s) and {len(part_entries)} part(s) into docs/")
+    print(f"[done] Built {len(entries)} car(s), {len(part_entries)} part(s), and /list/ into docs/")
     return 0
 
 

@@ -1,13 +1,12 @@
 {
   "title": "Wiscarsin",
-  "subtitle": "An automotive showcase for enthusiast vehicles and parts in the Midwest.",
+  "subtitle": "Wisconsin enthusiast cars, listed properly.",
   "site_url": "https://wiscars.in",
   "custom_domain": "wiscars.in",
-  "footer_tagline": "An automotive showcase for enthusiast vehicles and parts in the Midwest.",
+  "home_headline": "Wisconsin enthusiast cars, listed properly.",
+  "home_subhead": "WISCARS.IN is a small, curated board for enthusiast-owned cars in Wisconsin — every listing shows modifications, maintenance, and known flaws up front. Listings are reviewed by hand before they go live.",
   "footer_note": "Private-party sales only; all vehicles and parts sold as-is. Sales inquiries:",
   "footer_sales_email": "sales@wiscars.in",
-  "footer_listing_note": "Interested in listing your vehicle or parts on Wiscarsin? Email",
-  "footer_listing_email": "info@wiscars.in",
-  "footer_subnote": "Select automotive & local domain names are also available for purchase — inquire at",
-  "footer_email": "info@wiscars.in"
+  "footer_listing_note": "Want your car showcased on Wiscarsin?",
+  "footer_listing_email": "info@wiscars.in"
 }
