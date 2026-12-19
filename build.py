@@ -1573,7 +1573,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
 # ---------------------------------------------------------------------------
 
 def render_list_page(garage: dict, has_parts: bool = False) -> str:
-    list_email = (garage.get("footer_listing_email") or "info@wiscars.in").strip()
+    list_email = (garage.get("footer_sales_email") or "sales@wiscars.in").strip()
     site_url = (garage.get("site_url") or "").rstrip("/")
 
     def pkg_mailto(subject: str) -> str:
@@ -1593,30 +1593,31 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
         <div class="pkg-grid">
           <div class="card pkg-card">
             <div class="pkg-head">
-              <h3>Listing</h3>
-              <div class="pkg-price">$299</div>
+              <h3>Listing + Inquiry Screening</h3>
+              <div class="pkg-price">$399</div>
             </div>
             <ul class="bullet-list list-good pkg-list">
               <li>Full wiscars.in listing page (gallery, specs, mods, maintenance, flaws)</li>
               <li>Written from your notes and records &mdash; you approve it before it goes live</li>
-              <li>Live for 90 days, with price and status updates included</li>
+              <li>Live for 90 days, price/status updates included</li>
+              <li>We field the inquiries: spam and lowball noise filtered out, questions already covered in the listing answered, serious buyers forwarded to you with a summary. You handle price, offers, test drives, and the sale itself.</li>
               <li>Share-ready link for Marketplace, forums, and groups</li>
             </ul>
-            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing Package ($299)'))}">Start with Listing</a>
+            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Inquiry Screening ($399)'))}">Start with Listing + Screening</a>
           </div>
 
           <div class="card pkg-card pkg-featured">
             <span class="pkg-pop-badge">Most Popular</span>
             <div class="pkg-head">
-              <h3>Listing + Photography</h3>
-              <div class="pkg-price">$549</div>
+              <h3>Listing + Photography + Screening</h3>
+              <div class="pkg-price">$699</div>
             </div>
             <ul class="bullet-list list-good pkg-list">
-              <li>Everything in Listing</li>
+              <li>Everything in Listing + Inquiry Screening</li>
               <li>On-location photo shoot in the Chippewa Valley (30+ edited photos: exterior, interior, engine bay, details, flaws)</li>
               <li>Same photographer standard as the cars on this site</li>
             </ul>
-            <a class="btn btn-primary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Photography ($549)'))}">Book Listing + Shoot</a>
+            <a class="btn btn-primary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Photography + Screening ($699)'))}">Book Full Package</a>
           </div>
 
           <div class="card pkg-card">
@@ -1626,7 +1627,7 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
             </div>
             <ul class="bullet-list list-good pkg-list">
               <li>On-location shoot in the Chippewa Valley (30+ edited photos)</li>
-              <li>Delivered web-ready for your own ads anywhere</li>
+              <li>Delivered for your own ads anywhere</li>
               <li>Same detail-focused standard as the cars on this site</li>
             </ul>
             <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Photography Only ($299)'))}">Book Photography Only</a>
@@ -1657,22 +1658,22 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
           <div class="card step-card">
             <span class="step-num">01</span>
             <h3>Send your car details</h3>
-            <p>Email <a class="inline-link" href="{e(pkg_mailto('Wiscarsin Listing Inquiry'))}">{e(list_email)}</a> with the car, photos if you have them, and service records.</p>
+            <p>Email <a class="inline-link" href="{e(pkg_mailto('Wiscarsin Listing Inquiry'))}">{e(list_email)}</a> with the car, photos if you have them, and records.</p>
           </div>
           <div class="card step-card">
             <span class="step-num">02</span>
             <h3>Confirm package &amp; schedule</h3>
-            <p>We agree on the package and shoot or listing date; service fee is paid up front.</p>
+            <p>We agree on the package and shoot/listing date; fee paid up front.</p>
           </div>
           <div class="card step-card">
             <span class="step-num">03</span>
             <h3>Review &amp; approve</h3>
-            <p>We build your showcase page and send a preview &mdash; nothing goes live until you approve it.</p>
+            <p>You approve the listing before it goes live.</p>
           </div>
           <div class="card step-card">
             <span class="step-num">04</span>
-            <h3>Deal directly with buyers</h3>
-            <p>Share your link anywhere. Buyers contact you directly &mdash; you set the price, you close the deal.</p>
+            <h3>Screened buyers, direct sale</h3>
+            <p>We screen the inquiries and forward the serious buyers. You set the price and close the deal directly.</p>
           </div>
         </div>
       </section>
