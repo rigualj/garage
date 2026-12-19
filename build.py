@@ -534,14 +534,27 @@ def render_page_shell(
         og_tags.append(f'<meta property="og:url" content="{e(og_url)}">')
 
     footer_note = garage.get("footer_note") or ""
+    footer_listing_note = garage.get("footer_listing_note") or ""
+    footer_listing_email = (garage.get("footer_listing_email") or "").strip()
     footer_subnote = garage.get("footer_subnote") or ""
     footer_email = (garage.get("footer_email") or "").strip()
     garage_title = garage.get("title") or "Wiscarsin"
 
+    listing_html = ""
+    if footer_listing_note or footer_listing_email:
+        l_href = f"mailto:{footer_listing_email}?subject={quote('Wiscarsin Listing Inquiry')}"
+        l_link = (
+            f' <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>'
+            if footer_listing_email
+            else ""
+        )
+        listing_html = f'<p class="footer-listing">{e(footer_listing_note)}{l_link}</p>'
+
     subnote_html = ""
     if footer_subnote or footer_email:
+        d_href = f"mailto:{footer_email}?subject={quote('Domain Inquiry')}"
         email_link = (
-            f' <a class="footer-link" href="mailto:{e(footer_email)}">{e(footer_email)}</a>'
+            f' <a class="footer-link" href="{e(d_href)}">{e(footer_email)}</a>'
             if footer_email
             else ""
         )
@@ -587,6 +600,7 @@ def render_page_shell(
     <div class="container">
       <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
       {f'<p>{e(footer_note)}</p>' if footer_note else ''}
+      {listing_html}
       {subnote_html}
     </div>
   </footer>
@@ -940,28 +954,42 @@ def render_car_page(
         <ul class="maint-list">{"".join(maint_items)}</ul>
       </section>"""
 
-    # Videos section
+    # Videos section (supports YouTube links AND local .mp4/.webm files)
     video_cards: list[str] = []
     for v in car.get("videos") or []:
         if isinstance(v, str):
-            v_url, v_title = v, "Walkaround Video"
+            v_url, v_title, v_poster = v.strip(), "Walkaround Video", ""
         else:
             v_url = (v.get("url") or "").strip()
             v_title = (v.get("title") or "Video").strip()
-        vid = extract_youtube_id(v_url)
-        if not vid:
+            v_poster = (v.get("poster") or "").strip()
+        if not v_url:
             continue
-        video_cards.append(
-            f'<div class="video-item">'
-            f'<div class="video-frame">'
-            f'<iframe src="https://www.youtube-nocookie.com/embed/{e(vid)}?rel=0" '
-            f'title="{e(v_title)}" loading="lazy" '
-            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
-            f'allowfullscreen></iframe>'
-            f"</div>"
-            f'<p class="video-title">{e(v_title)}</p>'
-            f"</div>"
-        )
+        vid = extract_youtube_id(v_url)
+        if vid:
+            video_cards.append(
+                f'<div class="video-item">'
+                f'<div class="video-frame">'
+                f'<iframe src="https://www.youtube-nocookie.com/embed/{e(vid)}?rel=0" '
+                f'title="{e(v_title)}" loading="lazy" '
+                f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+                f'allowfullscreen></iframe>'
+                f"</div>"
+                f'<p class="video-title">{e(v_title)}</p>'
+                f"</div>"
+            )
+        elif Path(urlparse(v_url).path).suffix.lower() in {".mp4", ".webm", ".mov"} and not v_url.startswith(("javascript:", "data:")):
+            poster_attr = f' poster="{e(v_poster)}"' if v_poster else ""
+            video_cards.append(
+                f'<div class="video-item">'
+                f'<div class="video-frame video-native">'
+                f'<video controls playsinline preload="metadata"{poster_attr}>'
+                f'<source src="{e(v_url)}">'
+                f"</video>"
+                f"</div>"
+                f'<p class="video-title">{e(v_title)}</p>'
+                f"</div>"
+            )
     videos_html = ""
     if video_cards:
         videos_html = f"""      <section class="card section-card" id="videos">
