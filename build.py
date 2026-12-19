@@ -579,10 +579,10 @@ def render_page_shell(
 
     listing_html = ""
     if footer_listing_note or footer_listing_email:
-        l_href = f"mailto:{footer_listing_email}?subject={quote('Wiscarsin Listing Inquiry')}"
+        l_href = f"mailto:{footer_listing_email}?subject={quote('Wiscarsin Inquiry')}"
         pkg_link = f'<a class="footer-link" href="{e(asset_prefix)}list/">View listing packages</a>'
         email_part = (
-            f' or email <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
+            f' &middot; For listing &amp; all other inquiries, contact <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
             if footer_listing_email
             else "."
         )
@@ -1573,7 +1573,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
 # ---------------------------------------------------------------------------
 
 def render_list_page(garage: dict, has_parts: bool = False) -> str:
-    list_email = (garage.get("footer_sales_email") or "sales@wiscars.in").strip()
+    list_email = (garage.get("footer_listing_email") or "info@wiscars.in").strip()
     site_url = (garage.get("site_url") or "").rstrip("/")
 
     def pkg_mailto(subject: str) -> str:
