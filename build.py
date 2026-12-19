@@ -505,7 +505,7 @@ def render_page_shell(
     footer_note = garage.get("footer_note") or ""
     footer_subnote = garage.get("footer_subnote") or ""
     footer_email = (garage.get("footer_email") or "").strip()
-    garage_title = garage.get("title") or "Garage"
+    garage_title = garage.get("title") or "Wiscarsin"
 
     subnote_html = ""
     if footer_subnote or footer_email:
@@ -620,7 +620,7 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
         single_cls = " car-grid-single" if len(cards) == 1 else ""
         grid_html = f"""    <section class="container garage-section">
       <div class="garage-intro">
-        <h1>In the Garage</h1>
+        <h1>Vehicles</h1>
       </div>
       <div class="car-grid{single_cls}">
 {chr(10).join(cards)}
@@ -640,8 +640,8 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
         og_image = f'{site_url}/{entries[0]["slug"]}/{entries[0]["photos"][0]["full"]}'
 
     return render_page_shell(
-        title=garage.get("title") or "Garage",
-        description=garage.get("subtitle") or "Personal vehicles for sale.",
+        title=garage.get("title") or "Wiscarsin",
+        description=garage.get("subtitle") or "Private-party vehicles and parts.",
         asset_prefix="",
         home_href="./",
         garage=garage,
@@ -986,7 +986,7 @@ def render_car_page(
     )
 
     body_html = f"""    <div class="container breadcrumb-row">
-      <a class="back-link" href="../">&larr; Back to garage</a>
+      <a class="back-link" href="../">&larr; Back to vehicles</a>
       <button type="button" class="btn-ghost" data-copy-link>Copy link</button>
     </div>
 
@@ -1070,7 +1070,7 @@ def render_car_page(
     desc_bits = [b for b in [full_title, price_str or price_text, mileage_str, location] if b]
 
     return render_page_shell(
-        title=f"{full_title} — {garage.get('title') or 'Garage'}",
+        title=f"{full_title} — {garage.get('title') or 'Wiscarsin'}",
         description=" • ".join(desc_bits),
         asset_prefix="../",
         home_href="../",
@@ -1172,7 +1172,7 @@ def render_parts_index(garage: dict, part_entries: list[dict]) -> str:
         og_image = f'{site_url}/parts/{part_entries[0]["slug"]}/{part_entries[0]["photos"][0]["full"]}'
 
     return render_page_shell(
-        title=f"Car Parts — {garage.get('title') or 'Garage'}",
+        title=f"Car Parts — {garage.get('title') or 'Wiscarsin'}",
         description=f"Car parts for sale — {garage.get('subtitle') or ''}".strip(" —"),
         asset_prefix="../",
         home_href="../",
@@ -1402,7 +1402,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
     desc_bits = [b for b in [title, price_str or price_text, fitment, location] if b]
 
     return render_page_shell(
-        title=f"{title} — {garage.get('title') or 'Garage'}",
+        title=f"{title} — {garage.get('title') or 'Wiscarsin'}",
         description=" • ".join(desc_bits),
         asset_prefix="../../",
         home_href="../../",

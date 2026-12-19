@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "slug": "snow-stage2-wmi",
+    "published": true,
+    "status": "Available",
+    "order": 1,
+    "title": "Snow Performance Stage 2 WMI Kit",
+    "brand": "Snow Performance",
+    "category": "Engine & Performance",
+    "fitment": "Forced Induction / Universal",
+    "condition": "New in box controller / Used pump",
+    "price": 450,
+    "price_note": "",
+    "shipping": "",
+    "location": "Chippewa Falls, WI",
+    "facebook_url": "",
+    "contact_email": "sales@wiscars.in",
+    "description": [
+      "Snow Performance Stage 2 Water-Methanol Injection (WMI) kit.",
+      "Includes a brand-new, new-in-box controller paired with a used WMI pump."
+    ],
+    "details": {
+      "Controller": "New in box",
+      "WMI Pump": "Used"
+    },
+    "cover_photo": "",
+    "photo_order": [],
+    "photo_captions": {}
+  }
+]
