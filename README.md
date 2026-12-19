@@ -7,7 +7,8 @@ Simple, static, zero-dependency website for listing 1–4 personal vehicles for 
 - `garage.json` — Garage name, subtitle, optional `site_url` (for social preview images), and footer note.
 - `cars/<slug>/car.json` — Listing details, specs, performance stats, highlights, known flaws, maintenance, videos, and Facebook Marketplace URL.
 - `cars/<slug>/mods.csv` — Modifications list (`Category,Part,Brand,Notes,Cost`). Open in Excel, Numbers, or Google Sheets (export as CSV).
-- `inbox/<slug>/` — Drop raw photos here (`.heic`, `.jpg`, `.png`, etc.). **Ignored by git** so raw files and GPS metadata are never committed.
+- `parts/parts.json` — Optional list of car parts for sale (generates `/parts/` and `/parts/<slug>/` + `Cars | Parts` nav automatically once at least 1 published part exists).
+- `inbox/<slug>/` & `inbox/parts/<slug>/` — Drop raw photos here (`.heic`, `.jpg`, `.png`, etc.). **Ignored by git** so raw files and GPS metadata are never committed.
 - `assets/` — Shared CSS and JS copied into `docs/assets/` during build.
 - `build.py` — Resizes photos, fixes orientation, strips EXIF/GPS metadata, and generates `docs/`.
 - `docs/` — Finished static site ready to deploy.

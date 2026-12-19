@@ -32,6 +32,22 @@
     });
   }
 
+  // Parts category filter
+  const partPills = document.querySelectorAll("[data-part-filter]");
+  const partCards = document.querySelectorAll("[data-part-cat]");
+  if (partPills.length && partCards.length) {
+    partPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const target = pill.getAttribute("data-part-filter");
+        partPills.forEach((p) => p.classList.toggle("is-active", p === pill));
+        partCards.forEach((card) => {
+          const cat = card.getAttribute("data-part-cat");
+          card.hidden = target !== "all" && cat !== target;
+        });
+      });
+    });
+  }
+
   // Lightbox
   const dataEl = document.getElementById("gallery-data");
   const lightbox = document.getElementById("lightbox");

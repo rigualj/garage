@@ -95,6 +95,31 @@ button {
   color: #a1a1aa;
 }
 
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-nav .nav-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #a1a1aa;
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.header-nav .nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.header-nav .nav-link.is-active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
 /* Footer */
 .site-footer {
   margin-top: 56px;
@@ -279,6 +304,20 @@ button {
 .car-grid-single {
   grid-template-columns: 1fr;
   max-width: 560px;
+}
+
+.parts-filter {
+  margin-bottom: 18px;
+}
+
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.part-card[hidden] {
+  display: none;
 }
 
 .car-card {

@@ -33,6 +33,7 @@ from urllib.parse import parse_qs, quote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 CARS_DIR = ROOT / "cars"
+PARTS_JSON = ROOT / "parts" / "parts.json"
 INBOX_DIR = ROOT / "inbox"
 DOCS_DIR = ROOT / "docs"
 ASSETS_SRC_DIR = ROOT / "assets"
@@ -308,10 +309,15 @@ def bake_orientation_and_resize(
 
 
 def process_photos(
-    slug: str, car: dict, sync_photos: bool = False, force_photos: bool = False
+    slug: str,
+    item: dict,
+    sync_photos: bool = False,
+    force_photos: bool = False,
+    inbox_dir: Path | None = None,
+    photos_dir: Path | None = None,
 ) -> list[dict]:
-    inbox = INBOX_DIR / slug
-    photos_dir = DOCS_DIR / slug / "photos"
+    inbox = inbox_dir if inbox_dir is not None else (INBOX_DIR / slug)
+    photos_dir = photos_dir if photos_dir is not None else (DOCS_DIR / slug / "photos")
     thumbs_dir = photos_dir / "thumbs"
 
     raw_files: list[Path] = []
@@ -364,7 +370,7 @@ def process_photos(
     if not photos_dir.is_dir():
         return []
 
-    captions = car.get("photo_captions") or {}
+    captions = item.get("photo_captions") or {}
     # Also support caption lookup by original sanitized stem
     caption_by_lower = {k.lower(): v for k, v in captions.items()}
 
@@ -375,7 +381,7 @@ def process_photos(
     ]
     existing_files.sort(key=lambda p: natural_key(p.name))
 
-    photo_order = [n.lower() for n in (car.get("photo_order") or [])]
+    photo_order = [n.lower() for n in (item.get("photo_order") or [])]
     if photo_order:
         order_map = {name: i for i, name in enumerate(photo_order)}
         existing_files.sort(
@@ -386,7 +392,7 @@ def process_photos(
             )
         )
 
-    cover = (car.get("cover_photo") or "").strip().lower()
+    cover = (item.get("cover_photo") or "").strip().lower()
     if cover:
         existing_files.sort(key=lambda p: (0 if p.name.lower() == cover or p.stem.lower() == cover else 1))
 
@@ -483,6 +489,8 @@ def render_page_shell(
     og_image: str = "",
     og_url: str = "",
     extra_body_end: str = "",
+    has_parts: bool = False,
+    active_nav: str = "cars",
 ) -> str:
     og_tags = [
         f'<meta property="og:title" content="{e(title)}">',
@@ -508,6 +516,18 @@ def render_page_shell(
         )
         subnote_html = f'<p class="footer-subnote">{e(footer_subnote)}{email_link}</p>'
 
+    if has_parts:
+        cars_cls = ' class="nav-link is-active"' if active_nav == "cars" else ' class="nav-link"'
+        parts_cls = ' class="nav-link is-active"' if active_nav == "parts" else ' class="nav-link"'
+        header_right = (
+            f'<nav class="header-nav" aria-label="Primary">'
+            f'<a href="{e(home_href)}"{cars_cls}>Cars</a>'
+            f'<a href="{e(asset_prefix)}parts/"{parts_cls}>Parts</a>'
+            f"</nav>"
+        )
+    else:
+        header_right = f'<span class="header-sub">{e(garage.get("subtitle") or "")}</span>'
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -522,7 +542,7 @@ def render_page_shell(
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="{e(home_href)}">{e(garage_title)}</a>
-      <span class="header-sub">{e(garage.get("subtitle") or "")}</span>
+      {header_right}
     </div>
   </header>
 
@@ -543,7 +563,7 @@ def render_page_shell(
 """
 
 
-def render_garage_index(garage: dict, entries: list[dict]) -> str:
+def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = False) -> str:
     def build_card(item: dict) -> str:
         car = item["car"]
         slug = item["slug"]
@@ -628,10 +648,19 @@ def render_garage_index(garage: dict, entries: list[dict]) -> str:
         body_html=grid_html,
         og_image=og_image,
         og_url=f"{site_url}/" if site_url else "",
+        has_parts=has_parts,
+        active_nav="cars",
     )
 
 
-def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods: list[dict]) -> str:
+def render_car_page(
+    garage: dict,
+    slug: str,
+    car: dict,
+    photos: list[dict],
+    mods: list[dict],
+    has_parts: bool = False,
+) -> str:
     title = car_title(car)
     trim = (car.get("trim") or "").strip()
     full_title = f"{title} {trim}".strip()
@@ -1050,6 +1079,340 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
         og_image=og_image,
         og_url=og_url,
         extra_body_end=lightbox_html,
+        has_parts=has_parts,
+        active_nav="cars",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Car Parts pages (/parts/ and /parts/<slug>/)
+# ---------------------------------------------------------------------------
+
+def render_parts_index(garage: dict, part_entries: list[dict]) -> str:
+    categories: list[str] = []
+    cat_counts: dict[str, int] = {}
+    cards: list[str] = []
+
+    for item in part_entries:
+        part = item["part"]
+        slug = item["slug"]
+        photos = item["photos"]
+        title = (part.get("title") or slug).strip()
+        brand = (part.get("brand") or "").strip()
+        category = (part.get("category") or "Parts").strip()
+        fitment = (part.get("fitment") or "").strip()
+        condition = (part.get("condition") or "").strip()
+        price_str = format_price(part.get("price"))
+        price_text = (part.get("price_text") or "").strip()
+
+        if category not in cat_counts:
+            categories.append(category)
+            cat_counts[category] = 0
+        cat_counts[category] += 1
+
+        if photos:
+            cover = photos[0]
+            media_html = (
+                f'<img src="{e(slug)}/{e(cover["thumb"])}" alt="{e(title)}" loading="lazy">'
+                f'<span class="photo-count-pill">{len(photos)} photo{"s" if len(photos) != 1 else ""}</span>'
+            )
+        else:
+            media_html = '<div class="card-placeholder"><span>Photos coming soon</span></div>'
+
+        if price_str:
+            price_html = f'<span class="card-price">{e(price_str)}</span>'
+        elif price_text:
+            price_html = f'<span class="card-price price-inquire">{e(price_text)}</span>'
+        else:
+            price_html = '<span class="card-price price-tbd">Price TBD</span>'
+
+        meta_bits = [b for b in [brand, condition, category] if b]
+        fit_html = f'<p class="card-sub">{e(fitment)}</p>' if fitment else ""
+        meta_html = f'<p class="card-meta">{e(" • ".join(meta_bits))}</p>' if meta_bits else ""
+
+        cards.append(
+            f"""      <a class="car-card part-card" href="./{e(slug)}/" data-part-cat="{e(category)}">
+        <div class="card-media">
+          {media_html}
+          {status_badge(part.get("status") or "Available")}
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h2 class="card-title">{e(title)}</h2>
+            {price_html}
+          </div>
+          {fit_html}
+          {meta_html}
+        </div>
+      </a>"""
+        )
+
+    filter_html = ""
+    if len(categories) > 1:
+        pills = [f'<button type="button" class="filter-pill is-active" data-part-filter="all">All ({len(part_entries)})</button>']
+        for cat in categories:
+            pills.append(
+                f'<button type="button" class="filter-pill" data-part-filter="{e(cat)}">{e(cat)} ({cat_counts[cat]})</button>'
+            )
+        filter_html = f'<div class="filter-bar parts-filter">{"".join(pills)}</div>'
+
+    grid_html = f"""    <section class="container garage-section">
+      <div class="garage-intro">
+        <h1>Car Parts</h1>
+      </div>
+      {filter_html}
+      <div class="parts-grid">
+{chr(10).join(cards)}
+      </div>
+    </section>"""
+
+    site_url = (garage.get("site_url") or "").rstrip("/")
+    og_image = ""
+    if site_url and part_entries and part_entries[0]["photos"]:
+        og_image = f'{site_url}/parts/{part_entries[0]["slug"]}/{part_entries[0]["photos"][0]["full"]}'
+
+    return render_page_shell(
+        title=f"Car Parts — {garage.get('title') or 'Garage'}",
+        description=f"Car parts for sale — {garage.get('subtitle') or ''}".strip(" —"),
+        asset_prefix="../",
+        home_href="../",
+        garage=garage,
+        body_html=grid_html,
+        og_image=og_image,
+        og_url=f"{site_url}/parts/" if site_url else "",
+        has_parts=True,
+        active_nav="parts",
+    )
+
+
+def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) -> str:
+    title = (part.get("title") or slug).strip()
+    brand = (part.get("brand") or "").strip()
+    fitment = (part.get("fitment") or "").strip()
+    condition = (part.get("condition") or "").strip()
+    category = (part.get("category") or "").strip()
+    shipping = (part.get("shipping") or "").strip()
+    location = (part.get("location") or "Chippewa Falls, WI").strip()
+    price_str = format_price(part.get("price"))
+    price_text = (part.get("price_text") or "").strip()
+    price_note = (part.get("price_note") or "").strip()
+    fb_url = safe_url(part.get("facebook_url") or "")
+    contact_email = (part.get("contact_email") or "sales@wiscars.in").strip()
+    email_subject = (part.get("email_subject") or f"{title} Inquiry").strip()
+    mailto_href = f"mailto:{contact_email}?subject={quote(email_subject)}" if contact_email else ""
+    email_cta_label = (part.get("email_cta_label") or f"Email {contact_email}").strip() if contact_email else ""
+    contact_hint = (
+        part.get("contact_hint")
+        or f"Interested or have fitment questions? Email {contact_email} or reach out via the Facebook Marketplace listing."
+    ).strip()
+
+    def cta_button(label: str = "Message on Facebook", extra_cls: str = "", mobile: bool = False) -> str:
+        if fb_url:
+            return (
+                f'<a class="btn btn-primary {extra_cls}" href="{e(fb_url)}" '
+                f'target="_blank" rel="noopener noreferrer">{e(label)}</a>'
+            )
+        if mailto_href:
+            btn_text = "Email Seller" if mobile else email_cta_label
+            return f'<a class="btn btn-primary {extra_cls}" href="{e(mailto_href)}">{e(btn_text)}</a>'
+        return f'<span class="btn btn-disabled {extra_cls}" aria-disabled="true">Contact Coming Soon</span>'
+
+    secondary_email_btn = (
+        f'<a class="btn btn-secondary btn-block" href="{e(mailto_href)}">Email {e(contact_email)}</a>'
+        if (fb_url and mailto_href)
+        else ""
+    )
+
+    if photos:
+        hero = photos[0]
+        w_attr = f' width="{hero["width"]}"' if hero["width"] else ""
+        h_attr = f' height="{hero["height"]}"' if hero["height"] else ""
+        preview_thumbs = []
+        for idx, ph in enumerate(photos[1:5], start=1):
+            is_last_more = idx == 4 and len(photos) > 5
+            overlay = f'<span class="more-overlay">+{len(photos) - 5} more</span>' if is_last_more else ""
+            preview_thumbs.append(
+                f'<button type="button" class="hero-thumb" data-lightbox-index="{idx}" aria-label="View photo {idx + 1}">'
+                f'<img src="{e(ph["thumb"])}" alt="{e(ph["caption"] or f"{title} photo {idx + 1}")}" loading="eager">'
+                f"{overlay}</button>"
+            )
+        side_grid = f'<div class="hero-side">{"".join(preview_thumbs)}</div>' if preview_thumbs else ""
+        hero_html = f"""    <section class="gallery-hero-wrap container">
+      <div class="gallery-hero{' gallery-hero-solo' if not preview_thumbs else ''}">
+        <button type="button" class="hero-main" data-lightbox-index="0" aria-label="View main photo">
+          <img src="{e(hero["full"])}" alt="{e(hero["caption"] or title)}"{w_attr}{h_attr}>
+          <span class="view-all-pill">View all {len(photos)} photo{'s' if len(photos) != 1 else ''}</span>
+        </button>
+        {side_grid}
+      </div>
+    </section>"""
+    else:
+        hero_html = """    <section class="gallery-hero-wrap container">
+      <div class="hero-placeholder">
+        <p class="hero-placeholder-title">Photos coming soon</p>
+        <p class="muted">Part photos will be posted here shortly.</p>
+      </div>
+    </section>"""
+
+    facts: list[tuple[str, str]] = []
+    if fitment:
+        facts.append(("Fitment", fitment))
+    if condition:
+        facts.append(("Condition", condition))
+    if brand:
+        facts.append(("Brand", brand))
+    if category:
+        facts.append(("Category", category))
+    if shipping:
+        facts.append(("Pickup / Shipping", shipping))
+    elif location:
+        facts.append(("Location", location))
+
+    facts_html = ""
+    if facts:
+        items = "".join(
+            f'<div class="fact"><span class="fact-label">{e(k)}</span><span class="fact-val">{e(v)}</span></div>'
+            for k, v in facts
+        )
+        facts_html = f'<div class="facts-strip">{items}</div>'
+
+    desc_raw = part.get("description") or []
+    desc_paras = [desc_raw.strip()] if isinstance(desc_raw, str) and desc_raw.strip() else [str(p).strip() for p in desc_raw if str(p).strip()]
+    desc_html = ""
+    if desc_paras:
+        p_tags = "".join(f"<p>{e(p)}</p>" for p in desc_paras)
+        desc_html = f"""      <section class="card section-card">
+        <h2>Details</h2>
+        <div class="prose">{p_tags}</div>
+      </section>"""
+
+    details = part.get("details") or {}
+    detail_rows = [(k, str(v).strip()) for k, v in details.items() if str(v or "").strip()]
+    details_html = ""
+    if detail_rows:
+        rows = "".join(f'<div class="spec-row"><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in detail_rows)
+        details_html = f"""      <section class="card section-card">
+        <h2>Part Info</h2>
+        <dl class="specs-grid">{rows}</dl>
+      </section>"""
+
+    gallery_html = ""
+    if len(photos) > 1:
+        thumb_parts: list[str] = []
+        for i, ph in enumerate(photos):
+            cap_html = f'<span class="gallery-cap">{e(ph["caption"])}</span>' if ph["caption"] else ""
+            thumb_parts.append(
+                f'<button type="button" class="gallery-item" data-lightbox-index="{i}" aria-label="View photo {i + 1}">'
+                f'<img src="{e(ph["thumb"])}" alt="{e(ph["caption"] or f"{title} photo {i + 1}")}" loading="lazy">'
+                f"{cap_html}</button>"
+            )
+        gallery_html = f"""      <section class="card section-card" id="photos">
+        <div class="section-head">
+          <h2>All Photos <span class="count-muted">({len(photos)})</span></h2>
+        </div>
+        <div class="photo-grid">{"".join(thumb_parts)}</div>
+      </section>"""
+
+    if price_str:
+        price_block = f'<div class="price-val">{e(price_str)}</div>'
+    elif price_text:
+        price_block = f'<div class="price-val price-inquire">{e(price_text)}</div>'
+    else:
+        price_block = '<div class="price-val price-tbd">Price TBD</div>'
+    if price_note:
+        price_block += f'<div class="price-note">{e(price_note)}</div>'
+
+    subtitle_bits = [b for b in [brand, fitment] if b]
+    subtitle_line = " • ".join(subtitle_bits)
+
+    body_html = f"""    <div class="container breadcrumb-row">
+      <a class="back-link" href="../">&larr; Back to parts</a>
+      <button type="button" class="btn-ghost" data-copy-link>Copy link</button>
+    </div>
+
+    <section class="container title-bar">
+      <div class="title-left">
+        <div class="title-badges">
+          {status_badge(part.get("status") or "Available")}
+          {f'<span class="loc-pill">{e(location)}</span>' if location else ''}
+        </div>
+        <h1>{e(title)}</h1>
+        {f'<p class="title-sub">{e(subtitle_line)}</p>' if subtitle_line else ''}
+      </div>
+      <div class="title-right">
+        <div class="price-box">{price_block}</div>
+        {cta_button()}
+      </div>
+    </section>
+
+{hero_html}
+
+    <div class="container listing-body">
+      {facts_html}
+      <div class="listing-layout">
+        <div class="listing-main">
+{desc_html}
+{details_html}
+{gallery_html}
+        </div>
+        <aside class="listing-aside">
+          <div class="card contact-card">
+            <div class="contact-price">{price_block}</div>
+            <p class="contact-title">{e(title)}</p>
+            {f'<p class="muted contact-meta">{e(" • ".join(b for b in [condition, location] if b))}</p>' if (condition or location) else ''}
+            {cta_button("View on Facebook Marketplace", "btn-block")}
+            {secondary_email_btn}
+            <button type="button" class="btn btn-secondary btn-block" data-copy-link>Copy listing link</button>
+            <p class="contact-hint">{e(contact_hint)}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="mobile-bar">
+      <div class="mobile-bar-price">
+        <strong>{e(price_str or price_text or "Price TBD")}</strong>
+        {f'<span>{e(condition or location)}</span>' if (condition or location) else ''}
+      </div>
+      {cta_button("Message on FB", "btn-sm", mobile=True)}
+    </div>"""
+
+    gallery_json = json.dumps(
+        [{"src": p["full"], "caption": p["caption"], "alt": p["caption"] or f"{title} photo {i + 1}"} for i, p in enumerate(photos)],
+        ensure_ascii=False,
+    ).replace("<", "\\u003c")
+
+    lightbox_html = f"""  <script type="application/json" id="gallery-data">{gallery_json}</script>
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Photo viewer">
+    <button type="button" class="lb-close" id="lb-close" aria-label="Close">&times;</button>
+    <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
+    <figure class="lb-stage">
+      <img id="lb-img" src="" alt="">
+      <figcaption class="lb-caption-bar">
+        <span id="lb-counter"></span>
+        <span id="lb-caption"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next photo">&#8250;</button>
+  </div>"""
+
+    site_url = (garage.get("site_url") or "").rstrip("/")
+    og_image = f"{site_url}/parts/{slug}/{photos[0]['full']}" if (site_url and photos) else ""
+    og_url = f"{site_url}/parts/{slug}/" if site_url else ""
+    desc_bits = [b for b in [title, price_str or price_text, fitment, location] if b]
+
+    return render_page_shell(
+        title=f"{title} — {garage.get('title') or 'Garage'}",
+        description=" • ".join(desc_bits),
+        asset_prefix="../../",
+        home_href="../../",
+        garage=garage,
+        body_html=body_html,
+        og_image=og_image,
+        og_url=og_url,
+        extra_body_end=lightbox_html,
+        has_parts=True,
+        active_nav="parts",
     )
 
 
@@ -1104,16 +1467,48 @@ def main() -> int:
 
     entries.sort(key=lambda x: (x["car"].get("order", 999), -(x["car"].get("year") or 0), x["slug"]))
 
+    part_entries: list[dict] = []
+    if PARTS_JSON.is_file():
+        raw_parts = json.loads(PARTS_JSON.read_text(encoding="utf-8"))
+        for part in raw_parts:
+            if not isinstance(part, dict) or part.get("published") is False:
+                continue
+            p_slug = (part.get("slug") or slugify_stem(part.get("title") or "part")).strip()
+            print(f"[part] {p_slug}: {part.get('title') or p_slug}")
+            p_photos = process_photos(
+                p_slug,
+                part,
+                sync_photos=args.sync_photos,
+                force_photos=args.force_photos,
+                inbox_dir=INBOX_DIR / "parts" / p_slug,
+                photos_dir=DOCS_DIR / "parts" / p_slug / "photos",
+            )
+            part_entries.append({"slug": p_slug, "part": part, "photos": p_photos})
+
+    part_entries.sort(key=lambda x: (x["part"].get("order", 999), (x["part"].get("title") or x["slug"]).lower()))
+    has_parts = len(part_entries) > 0
+
     for item in entries:
         out_dir = DOCS_DIR / item["slug"]
         out_dir.mkdir(parents=True, exist_ok=True)
-        page_html = render_car_page(garage, item["slug"], item["car"], item["photos"], item["mods"])
+        page_html = render_car_page(garage, item["slug"], item["car"], item["photos"], item["mods"], has_parts=has_parts)
         (out_dir / "index.html").write_text(page_html, encoding="utf-8")
         print(f"  -> docs/{item['slug']}/index.html ({len(item['photos'])} photos, {len(item['mods'])} mods)")
 
-    index_html = render_garage_index(garage, entries)
+    if has_parts:
+        parts_out_root = DOCS_DIR / "parts"
+        parts_out_root.mkdir(parents=True, exist_ok=True)
+        for item in part_entries:
+            out_dir = parts_out_root / item["slug"]
+            out_dir.mkdir(parents=True, exist_ok=True)
+            part_html = render_part_page(garage, item["slug"], item["part"], item["photos"])
+            (out_dir / "index.html").write_text(part_html, encoding="utf-8")
+            print(f"  -> docs/parts/{item['slug']}/index.html ({len(item['photos'])} photos)")
+        (parts_out_root / "index.html").write_text(render_parts_index(garage, part_entries), encoding="utf-8")
+
+    index_html = render_garage_index(garage, entries, has_parts=has_parts)
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"[done] Built {len(entries)} listing(s) into docs/")
+    print(f"[done] Built {len(entries)} car(s) and {len(part_entries)} part(s) into docs/")
     return 0
 
 
