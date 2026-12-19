@@ -29,7 +29,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 CARS_DIR = ROOT / "cars"
@@ -496,7 +496,17 @@ def render_page_shell(
 
     footer_note = garage.get("footer_note") or ""
     footer_subnote = garage.get("footer_subnote") or ""
+    footer_email = (garage.get("footer_email") or "").strip()
     garage_title = garage.get("title") or "Garage"
+
+    subnote_html = ""
+    if footer_subnote or footer_email:
+        email_link = (
+            f' <a class="footer-link" href="mailto:{e(footer_email)}">{e(footer_email)}</a>'
+            if footer_email
+            else ""
+        )
+        subnote_html = f'<p class="footer-subnote">{e(footer_subnote)}{email_link}</p>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -523,7 +533,7 @@ def render_page_shell(
   <footer class="site-footer">
     <div class="container">
       {f'<p>{e(footer_note)}</p>' if footer_note else ''}
-      {f'<p class="footer-subnote">{e(footer_subnote)}</p>' if footer_subnote else ''}
+      {subnote_html}
     </div>
   </footer>
   {extra_body_end}
@@ -639,15 +649,28 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
     mileage_note = (car.get("mileage_note") or "").strip()
     location = (car.get("location") or "").strip()
     fb_url = safe_url(car.get("facebook_url") or "")
+    contact_email = (car.get("contact_email") or "").strip()
+    email_subject = (car.get("email_subject") or f"{full_title} Inquiry").strip()
+    mailto_href = f"mailto:{contact_email}?subject={quote(email_subject)}" if contact_email else ""
+    email_cta_label = (car.get("email_cta_label") or f"Email {contact_email}").strip() if contact_email else ""
 
     # CTA button helper
-    def cta_button(label: str = "Message on Facebook", extra_cls: str = "") -> str:
+    def cta_button(label: str = "Message on Facebook", extra_cls: str = "", mobile: bool = False) -> str:
         if fb_url:
             return (
                 f'<a class="btn btn-primary {extra_cls}" href="{e(fb_url)}" '
                 f'target="_blank" rel="noopener noreferrer">{e(label)}</a>'
             )
+        if mailto_href:
+            btn_text = "Email Seller" if mobile else email_cta_label
+            return f'<a class="btn btn-primary {extra_cls}" href="{e(mailto_href)}">{e(btn_text)}</a>'
         return f'<span class="btn btn-disabled {extra_cls}" aria-disabled="true">{e(cta_empty_label)}</span>'
+
+    secondary_email_btn = (
+        f'<a class="btn btn-secondary btn-block" href="{e(mailto_href)}">Email {e(contact_email)}</a>'
+        if (fb_url and mailto_href)
+        else ""
+    )
 
     # Gallery / hero
     if photos:
@@ -977,6 +1000,7 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
             <p class="contact-title">{e(full_title)}</p>
             {f'<p class="muted contact-meta">{e(" • ".join(b for b in [mileage_str, location] if b))}</p>' if (mileage_str or location) else ''}
             {cta_button("View on Facebook Marketplace", "btn-block")}
+            {secondary_email_btn}
             <button type="button" class="btn btn-secondary btn-block" data-copy-link>Copy listing link</button>
             <p class="contact-hint">{e(contact_hint)}</p>
           </div>
@@ -989,7 +1013,7 @@ def render_car_page(garage: dict, slug: str, car: dict, photos: list[dict], mods
         <strong>{e(price_str or price_text or "Price TBD")}</strong>
         {f'<span>{e(mileage_str)}</span>' if mileage_str else ''}
       </div>
-      {cta_button("Message on FB", "btn-sm")}
+      {cta_button("Message on FB", "btn-sm", mobile=True)}
     </div>"""
 
     gallery_json = json.dumps(

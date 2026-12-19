@@ -114,6 +114,15 @@ button {
   color: #8b9099;
 }
 
+.site-footer .footer-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-footer .footer-link:hover {
+  color: var(--text);
+}
+
 /* Badges */
 .badge {
   display: inline-flex;
