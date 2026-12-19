@@ -668,8 +668,8 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
         if photos:
             cover = photos[0]
             media_html = (
-                f'<img src="{e(slug)}/{e(cover["thumb"])}" '
-                f'alt="{e(title)}" loading="lazy">'
+                f'<img src="{e(slug)}/{e(cover["full"])}" '
+                f'alt="{e(title)}" loading="eager">'
                 f'<span class="photo-count-pill">{len(photos)} photo{"s" if len(photos) != 1 else ""}</span>'
             )
         else:
@@ -1234,7 +1234,7 @@ def render_parts_index(garage: dict, part_entries: list[dict]) -> str:
         if photos:
             cover = photos[0]
             media_html = (
-                f'<img src="{e(slug)}/{e(cover["thumb"])}" alt="{e(title)}" loading="lazy">'
+                f'<img src="{e(slug)}/{e(cover["full"])}" alt="{e(title)}" loading="eager">'
                 f'<span class="photo-count-pill">{len(photos)} photo{"s" if len(photos) != 1 else ""}</span>'
             )
         else:
