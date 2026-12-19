@@ -1,14 +1,15 @@
 :root {
-  --bg: #f5f5f4;
+  --bg: #f4f4f5;
   --surface: #ffffff;
-  --surface-dark: #141518;
-  --surface-dark-2: #1f2126;
+  --surface-dark: #101216;
+  --surface-dark-2: #191c23;
   --border: #e4e4e7;
-  --border-dark: #2e3138;
-  --text: #141518;
-  --muted: #62666f;
-  --accent: #b91c1c;
-  --accent-hover: #991b1b;
+  --border-dark: #2a2f3a;
+  --text: #111318;
+  --muted: #606570;
+  --accent: #c81e1e;
+  --accent-bright: #ef4444;
+  --accent-hover: #a51616;
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.04);
@@ -69,25 +70,50 @@ button {
 
 /* Header */
 .site-header {
+  position: relative;
   background: var(--surface-dark);
   color: #ffffff;
   border-bottom: 1px solid var(--border-dark);
 }
 
+.site-header::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #991b1b 0%, #ef4444 45%, #7f1d1d 100%);
+}
+
 .header-inner {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px 18px;
-  padding-top: 16px;
-  padding-bottom: 16px;
+  gap: 10px 18px;
+  padding-top: 13px;
+  padding-bottom: 13px;
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.15rem;
-  letter-spacing: -0.015em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  flex: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.brand-wordmark {
+  font-weight: 800;
+  font-size: 1.12rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.brand-tld {
+  color: var(--accent-bright);
 }
 
 .header-sub {
@@ -102,31 +128,48 @@ button {
 }
 
 .header-nav .nav-link {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: #a1a1aa;
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
-  transition: color 0.15s ease, background 0.15s ease;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
 .header-nav .nav-link:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .header-nav .nav-link.is-active {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--surface-dark-2);
+  border-color: var(--border-dark);
 }
 
 /* Footer */
 .site-footer {
   margin-top: 56px;
-  padding: 24px 0 36px;
+  padding: 26px 0 38px;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+.footer-brand {
+  margin-bottom: 8px;
+}
+
+.footer-brand .brand-wordmark {
+  font-size: 0.88rem;
+  color: var(--text);
+  letter-spacing: 0.08em;
+}
+
+.footer-brand .brand-tld {
+  color: var(--accent);
 }
 
 .site-footer p {
@@ -333,7 +376,8 @@ button {
 
 .car-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  border-color: #d4d4d8;
+  box-shadow: 0 10px 26px rgba(16, 18, 22, 0.09);
 }
 
 .card-media {
@@ -405,6 +449,7 @@ button {
   font-weight: 700;
   font-size: 1.12rem;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-tbd {
@@ -521,6 +566,7 @@ button {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-note {
@@ -714,8 +760,8 @@ button {
 }
 
 .jump-nav a:hover {
-  color: var(--text);
-  border-color: #a1a1aa;
+  color: var(--accent);
+  border-color: rgba(200, 30, 30, 0.45);
 }
 
 /* Main two-column layout */
@@ -791,10 +837,15 @@ button {
 
 /* Performance Card */
 .perf-card {
-  background: var(--surface-dark);
+  background: linear-gradient(180deg, #151820 0%, var(--surface-dark) 100%);
   color: #ffffff;
   border-color: var(--border-dark);
   padding: 24px;
+}
+
+.perf-card .section-head h2 {
+  border-left: 3px solid var(--accent-bright);
+  padding-left: 11px;
 }
 
 .perf-grid {
@@ -806,6 +857,7 @@ button {
 .perf-tile {
   background: var(--surface-dark-2);
   border: 1px solid var(--border-dark);
+  border-top: 2px solid #323846;
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   display: flex;
@@ -944,6 +996,7 @@ button {
 .filter-pill.is-active {
   background: var(--surface-dark);
   color: #ffffff;
+  border-color: var(--surface-dark);
 }
 
 .table-wrap {

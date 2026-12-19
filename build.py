@@ -478,6 +478,37 @@ def status_badge(status: str) -> str:
     return f'<span class="badge {cls}">{e(s)}</span>'
 
 
+BRAND_MARK_SVG = """<svg class="brand-mark" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+  <defs>
+    <linearGradient id="hdr-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222631"/>
+      <stop offset="100%" stop-color="#111318"/>
+    </linearGradient>
+    <linearGradient id="hdr-red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="45%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <clipPath id="hdr-wi-clip">
+      <path d="M 18.1 14 L 25.7 11.9 L 28.8 15.4 L 37.9 19.1 L 43.9 22.3 L 46.8 28.6 L 44.3 33.7 L 51 26.9 L 48.4 33.1 L 47.2 37.8 L 46.2 40.8 L 45.1 47.2 L 45.6 52.1 L 27.4 52.1 L 24.1 47.1 L 23.4 40.2 L 18.6 34.5 L 13.6 31.8 L 13 24.6 L 16.8 19.8 L 16.8 14.6 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#hdr-bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#303543" stroke-width="2"/>
+  <g clip-path="url(#hdr-wi-clip)">
+    <rect x="10" y="10" width="44" height="44" fill="#f4f4f5"/>
+    <polygon points="10,48 54,28 54,32 10,52" fill="#101216"/>
+    <polygon points="10,51.5 54,31.5 54,56 10,56" fill="url(#hdr-red)"/>
+  </g>
+</svg>"""
+
+
+def render_brand_wordmark(title: str) -> str:
+    if title.strip().lower() in ("wiscarsin", "wiscars.in"):
+        return '<span class="brand-wordmark">WISCARS<span class="brand-tld">.IN</span></span>'
+    return f'<span class="brand-wordmark">{e(title)}</span>'
+
+
 def render_page_shell(
     *,
     title: str,
@@ -536,12 +567,14 @@ def render_page_shell(
   <title>{e(title)}</title>
   <meta name="description" content="{e(description)}">
   {"".join(og_tags)}
+  <meta name="theme-color" content="#101216">
+  <link rel="icon" type="image/svg+xml" href="{e(asset_prefix)}assets/favicon.svg">
   <link rel="stylesheet" href="{e(asset_prefix)}assets/style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="{e(home_href)}">{e(garage_title)}</a>
+      <a class="brand" href="{e(home_href)}" aria-label="{e(garage_title)}">{BRAND_MARK_SVG}{render_brand_wordmark(garage_title)}</a>
       {header_right}
     </div>
   </header>
@@ -552,6 +585,7 @@ def render_page_shell(
 
   <footer class="site-footer">
     <div class="container">
+      <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
       {f'<p>{e(footer_note)}</p>' if footer_note else ''}
       {subnote_html}
     </div>
