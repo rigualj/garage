@@ -1495,6 +1495,25 @@ button {
   line-height: 1.55;
 }
 
+.services-card h2 {
+  margin: 0 0 10px;
+}
+
+.services-lead {
+  margin: 0 0 14px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.services-disclaimer {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .list-cta-box {
   margin-top: 28px;
   display: flex;

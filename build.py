@@ -582,7 +582,7 @@ def render_page_shell(
         l_href = f"mailto:{footer_listing_email}?subject={quote('Wiscarsin Inquiry')}"
         pkg_link = f'<a class="footer-link" href="{e(asset_prefix)}list/">View listing packages</a>'
         email_part = (
-            f' &middot; For listing &amp; all other inquiries, contact <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
+            f' &middot; For all other inquiries, contact <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
             if footer_listing_email
             else "."
         )
@@ -689,12 +689,12 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
 
     home_headline = (garage.get("home_headline") or "Vehicles").strip()
     home_subhead = (garage.get("home_subhead") or "").strip()
-    list_email = (garage.get("footer_listing_email") or "info@wiscars.in").strip()
-    list_mailto = f"mailto:{list_email}?subject={quote('Wiscarsin Listing Inquiry')}"
+    sales_email = (garage.get("footer_sales_email") or "sales@wiscars.in").strip()
+    list_mailto = f"mailto:{sales_email}?subject={quote('Wiscarsin Listing Inquiry')}"
 
     intro_html = f"""      <div class="home-hero">
         <h1>{e(home_headline)}</h1>
-        {f'<p class="home-subhead">{e(home_subhead)} Want your car listed? <a class="inline-link" href="./list/">See packages</a> or email <a class="inline-link" href="{e(list_mailto)}">{e(list_email)}</a>.</p>' if home_subhead else ''}
+        {f'<p class="home-subhead">{e(home_subhead)} Want your car listed? <a class="inline-link" href="./list/">See packages</a> or email <a class="inline-link" href="{e(list_mailto)}">{e(sales_email)}</a>.</p>' if home_subhead else ''}
       </div>"""
 
     if entries:
@@ -1573,7 +1573,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
 # ---------------------------------------------------------------------------
 
 def render_list_page(garage: dict, has_parts: bool = False) -> str:
-    list_email = (garage.get("footer_listing_email") or "info@wiscars.in").strip()
+    list_email = (garage.get("footer_sales_email") or "sales@wiscars.in").strip()
     site_url = (garage.get("site_url") or "").rstrip("/")
 
     def pkg_mailto(subject: str) -> str:
@@ -1675,6 +1675,18 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
             <h3>Screened buyers, direct sale</h3>
             <p>We screen the inquiries and forward the serious buyers. You set the price and close the deal directly.</p>
           </div>
+        </div>
+      </section>
+
+      <section class="list-section" id="recommended-services">
+        <div class="card section-card services-card">
+          <h2>Need it detailed or inspected first?</h2>
+          <p class="services-lead">
+            A clean car photographs better and sells faster, and a pre-purchase inspection protects buyers and sellers alike. We're happy to point you toward local detailers and independent shops in the Chippewa Valley that enthusiasts here use &mdash; just ask when you book your listing, or email <a class="inline-link" href="{e(pkg_mailto('Local Detailer / Shop Recommendation'))}">{e(list_email)}</a>.
+          </p>
+          <p class="services-disclaimer">
+            Recommended providers are independent businesses. Any detailing or inspection work is contracted and paid directly between you and the provider; wiscars.in does not perform, supervise, or guarantee their work, pricing, or findings, and an inspection report is the inspector's opinion at that time, not a warranty on the vehicle.
+          </p>
         </div>
       </section>
 
