@@ -766,7 +766,7 @@ button {
 /* Facts strip & Jump nav */
 .facts-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   background: var(--border);
   border: 1px solid var(--border);
@@ -781,6 +781,23 @@ button {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.fact:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 780px) {
+  .facts-strip {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+  .fact:last-child:nth-child(odd) {
+    grid-column: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 .fact-label {
