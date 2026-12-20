@@ -1,43 +1,34 @@
-# Personal Garage — Car For Sale Site
+# Wiscarsin (`wiscars.in`)
 
-Simple, static, zero-dependency website for listing 1–4 personal vehicles for sale. Builds into `docs/` using relative links so it deploys cleanly to **both** GitHub Pages and Cloudflare Pages.
+Zero-dependency static website for curated enthusiast vehicles and automotive parts in Wisconsin. Builds into `docs/` using relative links for GitHub Pages (and portable to Cloudflare Pages with zero changes).
+
+See [proposals/000-current-state-and-roadmap.md](proposals/000-current-state-and-roadmap.md) for the full architecture, brand/compliance guardrails, and roadmap, and [AGENTS.md](AGENTS.md) for AI coding agent conventions.
 
 ## Project Layout
 
-- `garage.json` — Garage name, subtitle, optional `site_url` (for social preview images), and footer note.
-- `cars/<slug>/car.json` — Listing details, specs, performance stats, highlights, known flaws, maintenance, videos, and Facebook Marketplace URL.
-- `cars/<slug>/mods.csv` — Modifications list (`Category,Part,Brand,Notes,Cost`). Open in Excel, Numbers, or Google Sheets (export as CSV).
-- `parts/parts.json` — Optional list of car parts for sale (generates `/parts/` and `/parts/<slug>/` + `Cars | Parts` nav automatically once at least 1 published part exists).
-- `inbox/<slug>/` & `inbox/parts/<slug>/` — Drop raw photos here (`.heic`, `.jpg`, `.png`, etc.). **Ignored by git** so raw files and GPS metadata are never committed.
-- `assets/` — Shared CSS and JS copied into `docs/assets/` during build.
+- `garage.json` — Site title, homepage headline/subhead, custom domain (`wiscars.in`), and footer email settings.
+- `cars/<slug>/car.json` — Vehicle listing details, specs, history, performance, plain-English notes, highlights, known flaws, maintenance, videos, Instagram, and Facebook Marketplace URL.
+- `cars/<slug>/mods.csv` — Modifications table (`Category,Part,Brand,Notes,Cost`).
+- `parts/parts.json` — Car parts catalog (generates `/parts/` and `/parts/<slug>/`).
+- `inbox/<slug>/` & `inbox/parts/<slug>/` — Raw source photos (`.heic`, `.jpg`, `.png`, etc.). **Ignored by git** so originals and GPS metadata are never committed.
+- `assets/` — Shared CSS, JS (lightbox, filters, copy-link), and SVG favicon copied into `docs/assets/`.
+- `proposals/` — Architecture records and feature proposals (kept outside `docs/` so they are not published to `wiscars.in`).
 - `build.py` — Resizes photos, fixes orientation, strips EXIF/GPS metadata, and generates `docs/`.
-- `docs/` — Finished static site ready to deploy.
+- `docs/` — Generated static site published to `https://wiscars.in/`.
 
-## Common Tasks
+## Common Commands
 
-### Build & resize photos
+### Build site & process new photos
 ```bash
 python3 build.py
 ```
-- Photos are resized to max 1600px (full) and 600px (thumbnail) JPEGs.
-- All EXIF/GPS/XMP/IPTC metadata is stripped (ICC color profile is preserved).
-- Use `python3 build.py --sync-photos` to also delete processed photos removed from `inbox/<slug>/`.
-- Use `python3 build.py --force-photos` to re-process every photo.
+- Resizes photos to max 1600px (full / card covers) and 600px (gallery thumbnails) JPEGs.
+- Strips all EXIF/GPS/XMP/IPTC/comment metadata while preserving ICC color profiles.
+- Use `python3 build.py --sync-photos` to delete processed photos removed from `inbox/`.
+- Use `python3 build.py --force-photos` to re-process all photos in `inbox/`.
 
 ### Preview locally
 ```bash
 python3 -m http.server --directory docs 8000
 ```
 Open `http://localhost:8000` in your browser.
-
-### Add another car
-1. Copy `cars/2014-s4/` to `cars/<short-slug>/` and update `car.json` and `mods.csv`.
-2. Create `inbox/<short-slug>/` and drop raw photos inside.
-3. Run `python3 build.py`.
-
-Set `"published": false` inside a car's `car.json` to keep it hidden while drafting.
-
-## Hosting
-
-- **GitHub Pages:** Push this repo to GitHub → **Settings → Pages** → Source: **Deploy from a branch** → `main` / `/docs`.
-- **Cloudflare Pages:** Connect the repo (or deploy directly) with **Build output directory** set to `docs` and an empty build command.

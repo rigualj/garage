@@ -1,0 +1,85 @@
+# Proposal 000: Wiscarsin Current State, Architecture & Roadmap
+
+- **Status:** Accepted (Living Baseline)
+- **Date:** 2026-12-19
+- **Live Site:** https://wiscars.in/
+
+## 1. Purpose & Positioning
+
+**Wiscarsin (`wiscars.in`)** is a small, handpicked showcase board for enthusiast-owned vehicles and automotive parts in Wisconsin (centered around the Chippewa Valley).
+
+It exists to solve a common private-party problem: Facebook Marketplace and standard classifieds heavily compress photos, bury mod lists, and attract low-effort noise. Wiscarsin gives every featured vehicle a fast, mobile-first, shareable showcase page with high-resolution galleries, categorized modifications, maintenance history, plain-English ownership notes, and up-front disclosure of known flaws.
+
+### Service Model & Legal Boundaries (Wisconsin)
+Wiscarsin operates strictly as an **automotive listing, photography, and inquiry-screening service**—**not** a motor vehicle dealer, consignment lot, or broker (see Wis. Stat. § 218.0114 / Wis. Admin. Code Trans 138–139):
+- Flat-fee packages paid up front, never contingent on a vehicle selling:
+  - **Listing + Inquiry Screening — $399** (90 days live, updates included, spam/lowball filtering, serious buyers forwarded with a summary)
+  - **Listing + Photography + Screening — $699** *(Most Popular)* (everything above + on-location Chippewa Valley shoot, 30+ edited photos; travel beyond ~20 miles of Chippewa Falls quoted per job)
+  - **Photography Only — $299** (shoot + edited gallery delivered for the seller's own ads)
+- Wiscarsin does **not** negotiate sales, handle payments/deposits, hold titles, or represent itself as a dealer or broker. Buyers and sellers handle price, test drives, payment, and title transfer directly.
+- Recommended local detailers and independent PPI shops are independent businesses with no warranty or supervision by Wiscarsin.
+
+## 2. Current Live State
+
+### Pages Generated into `docs/`
+- `/` — Homepage intro (*"Wisconsin enthusiast cars, listed properly."*) + side-by-side 2-column vehicle grid (Retina-sharp 1600px covers).
+- `/2014-s4/` — **2014 Audi S4 Premium Plus (B8.5)** (`Available`, `$19,000`, 34 photos, 18 categorized mods, plain-English E40 tune section, history bar, maintenance, known flaws).
+- `/s6/` — **2017 Audi S6 Prestige (C7.5)** (`Open to Offers`, `$24k–$26k` anchor, 23 photos, 5 mods, IE published rating disclaimer, history bar, known flaws card).
+- `/parts/` & `/parts/snow-stage2-wmi/` — Car parts index (with category filter pills) + **Snow Performance Stage 2 WMI Kit** (`$450`, awaiting photos).
+- `/list/` — Services & packages page (`Listing + Inquiry Screening`, `Listing + Photography + Screening`, `Photography Only`), curation standards, 4-step workflow, and Recommended Services (detailing/PPI) section.
+
+### Hosting, DNS & Email
+- **Hosting:** GitHub Pages serving `main` → `/docs` (with `docs/.nojekyll` and `docs/CNAME`). All internal links use relative paths so the exact same `docs/` output can also deploy to Cloudflare Pages with zero code changes if the repo ever needs to become private.
+- **Domain & SSL:** `wiscars.in` registered on GoDaddy (`4` apex `A` records pointing to GitHub Pages `185.199.108–111.153`), Let's Encrypt HTTPS certificate active and enforced.
+- **Email (iCloud+ Custom Email Domain):**
+  - `sales@wiscars.in` — Buyer inquiries on vehicles/parts, listing-package inquiries, and detailer/PPI recommendation requests.
+  - `info@wiscars.in` — Footer *"for all other inquiries"*.
+
+## 3. Technical Architecture
+
+Zero-framework, zero-runtime-dependency static site built with Python 3 stdlib + macOS `sips`:
+
+```text
+.
+├── garage.json              # Site title, copy, domain, footer emails
+├── build.py                 # Static site generator + photo processor
+├── assets/                  # Source CSS, JS (lightbox/filters/copy), SVG favicon
+├── cars/<slug>/
+│   ├── car.json             # Structured listing data
+│   └── mods.csv             # Modifications table (Category,Part,Brand,Notes,Cost)
+├── parts/parts.json         # Car parts catalog (auto-enables /parts/ nav when non-empty)
+├── inbox/                   # Raw full-res photos (gitignored — NEVER committed)
+│   ├── <car-slug>/
+│   └── parts/<part-slug>/
+├── proposals/               # Architecture & feature proposals (outside docs/)
+└── docs/                    # Generated static site deployed by GitHub Pages
+```
+
+### Photo & Media Pipeline
+- Raw photos (`.jpg`, `.jpeg`, `.png`, `.heic`, `.webp`, `.tiff`) dropped in `inbox/` are processed by `python3 build.py`:
+  1. Converted to JPEG and EXIF orientation baked into pixel dimensions via `sips`.
+  2. Resized to **1600px** (full/Retina card covers, Q82) and **600px** (gallery thumbnails, Q76).
+  3. **All EXIF, GPS, XMP, IPTC, and comment metadata stripped** in pure Python (preserving only JFIF and ICC color profiles so Display P3 photos keep accurate color).
+- **Video:** `car.json` `videos` supports both privacy-enhanced **YouTube embeds** (`youtube-nocookie.com`, recommended for walkarounds/4K) and **direct `.mp4`/`.webm`/`.mov`** `<video controls playsinline preload="metadata">` files (keep direct repo videos ≤ 20 MB; GitHub hard limit is 100 MB/file and 1 GB site total).
+- **Social links:** Optional per-listing `facebook_url` (primary CTA when present, with email moving to secondary) and optional `instagram` (`@handle` or URL) rendered with an inline SVG icon.
+
+## 4. Brand, Design & Copy Guardrails
+
+- **Theme:** Modern Motorsport — crisp light editorial body (`#f4f4f5` / `#ffffff`), deep carbon header & performance cards (`#101216` with 3px crimson top accent bar), crimson primary CTAs (`#c81e1e`), tabular numbers on prices, mobile-first layout with sticky mobile CTA bar and responsive odd-tile centering in `.facts-strip`.
+- **Identity:** Inline SVG Wisconsin silhouette with crimson motorsport livery stripe + **`WISCARS.IN`** geometric wordmark (`assets/favicon.svg` + header/footer lockup).
+- **Voice & Privacy:**
+  - Strict **third-person** editorial voice on all listings (*"the seller"*—never `"I"`, `"my"`, `"me"`).
+  - Keep listings independent of each other to protect seller privacy.
+  - Review every photo before committing (no personal/family photos, no navigation screens showing home streets, no stray EXIF/GPS).
+  - Never expose unfinished placeholders (`[full VIN]`, `TBD` boxes) on live pages—omit blank fields cleanly.
+
+## 5. Roadmap & Future Proposal Ideas
+
+Larger features should get their own short proposal (`proposals/001-<topic>.md`) before implementation:
+
+1. **Client Listing Intake Workflow:** Standardized checklist/template for onboarding external sellers (photos, records, VIN, flaws, direct seller contact routing vs. screened `sales@wiscars.in` routing).
+2. **Sold Showcase / Archive:** Dedicated `Sold` section or subtle archive once vehicles sell, serving as social proof for `/list/` prospective clients.
+3. **Interactive Filter / Search (when inventory > 6–8 vehicles):** Lightweight client-side filtering on `/` by status (`Available` / `Open to Offers` / `Sold`) or make/price without adding heavy frameworks.
+4. **Video Prep Helper:** Optional `ffmpeg` helper command/doc for compressing short cold-start clips to <15 MB MP4s if local clips are used.
+5. **Private-Repo Hosting Migration (if ever needed):** Because `docs/` is pure static HTML with relative paths, migrating from GitHub Pages to Cloudflare Pages requires zero site changes if the source repo ever needs to become private.
+6. **Non-Car Classifieds (Separate Repo):** Any non-automotive items stay off `wiscars.in` in a separate repository/domain so Wiscarsin remains strictly automotive.
