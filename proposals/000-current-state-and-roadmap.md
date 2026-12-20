@@ -13,7 +13,7 @@ It exists to solve a common private-party problem: Facebook Marketplace and stan
 ### Service Model & Legal Boundaries (Wisconsin)
 Wiscarsin operates strictly as an **automotive listing, photography, and inquiry-screening service**—**not** a motor vehicle dealer, consignment lot, or broker (see Wis. Stat. § 218.0114 / Wis. Admin. Code Trans 138–139):
 - Flat-fee packages paid up front, never contingent on a vehicle selling:
-  - **Listing + Inquiry Screening — $399** (90 days live, updates included, spam/lowball filtering, serious buyers forwarded with a summary)
+  - **Listing + Inquiry Screening — $399** (listing stays live until sold with periodic availability check-ins and price/status updates; includes 90 days of inquiry screening—spam/lowball filtering, serious buyers forwarded with a summary; extendable after 90 days at **$99 / 30 days** or **$149 / 60 days**, or switch inquiries directly to the seller at no extra charge)
   - **Listing + Photography + Screening — $699** *(Most Popular)* (everything above + on-location Chippewa Valley shoot, 30+ edited photos; travel beyond ~20 miles of Chippewa Falls quoted per job)
   - **Photography Only — $299** (shoot + edited gallery delivered for the seller's own ads)
 - Wiscarsin does **not** negotiate sales, handle payments/deposits, hold titles, or represent itself as a dealer or broker. Buyers and sellers handle price, test drives, payment, and title transfer directly.

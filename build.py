@@ -1598,8 +1598,9 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
             <ul class="bullet-list list-good pkg-list">
               <li>Full wiscars.in listing page (gallery, specs, mods, maintenance, flaws)</li>
               <li>Written from your notes and records &mdash; you approve it before it goes live</li>
-              <li>Live for 90 days, price/status updates included</li>
-              <li>We field the inquiries: spam and lowball noise filtered out, questions already covered in the listing answered, serious buyers forwarded to you with a summary. You handle price, offers, test drives, and the sale itself.</li>
+              <li>Listing stays live until it sells, with price/status updates and periodic availability check-ins included</li>
+              <li>90 days of inquiry screening included: spam and lowball noise filtered out, questions already covered in the listing answered, serious buyers forwarded to you with a summary. You handle price, offers, test drives, and the sale itself.</li>
+              <li>After 90 days: extend inquiry screening ($99 / 30 days or $149 / 60 days), or switch inquiries directly to you at no extra charge</li>
               <li>Share-ready link for Marketplace, forums, and groups</li>
             </ul>
             <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Inquiry Screening ($399)'))}">Start with Listing + Screening</a>
@@ -1732,7 +1733,7 @@ def main() -> int:
     custom_domain = (garage.get("custom_domain") or "").strip()
     cname_path = DOCS_DIR / "CNAME"
     if custom_domain:
-        cname_path.write_text(f"{custom_domain}\n", encoding="utf-8")
+        cname_path.write_text(custom_domain, encoding="utf-8")
     elif cname_path.exists():
         cname_path.unlink()
 
