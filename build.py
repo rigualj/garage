@@ -597,6 +597,14 @@ def render_page_shell(
     nav_items.append(f'<a href="{e(asset_prefix)}list/"{list_cls}>List a Car</a>')
     header_right = f'<nav class="header-nav" aria-label="Primary">{"".join(nav_items)}</nav>'
 
+    cf_token = (garage.get("cloudflare_analytics_token") or "").strip()
+    cf_beacon_html = (
+        f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+        f'data-cf-beacon=\'{{"token": "{e(cf_token)}"}}\'></script>'
+        if cf_token
+        else ""
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -630,6 +638,7 @@ def render_page_shell(
   </footer>
   {extra_body_end}
   <script src="{e(asset_prefix)}assets/app.js" defer></script>
+  {cf_beacon_html}
 </body>
 </html>
 """

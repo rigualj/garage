@@ -8,5 +8,6 @@
   "footer_note": "Private-party sales only; all vehicles and parts sold as-is. Vehicle, parts & listing inquiries:",
   "footer_sales_email": "sales@wiscars.in",
   "footer_listing_note": "Want your car showcased on Wiscarsin?",
-  "footer_listing_email": "info@wiscars.in"
+  "footer_listing_email": "info@wiscars.in",
+  "cloudflare_analytics_token": ""
 }

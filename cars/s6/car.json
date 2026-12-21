@@ -99,7 +99,13 @@
   "maintenance": [
     { "date": "Full History", "item": "Full service records included" }
   ],
-  "videos": [],
+  "videos": [
+    {
+      "title": "Cold Start & Engine Bay",
+      "url": "videos/cold-start.mp4",
+      "orientation": "portrait"
+    }
+  ],
   "show_mod_costs": false,
   "photo_captions": {
     "jwr09868.jpg": "Front 3/4 view (passenger side) with ECS front lip",
