@@ -1697,10 +1697,24 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
         <div class="card section-card services-card">
           <h2>Need it detailed or inspected first?</h2>
           <p class="services-lead">
-            A clean car photographs better and sells faster, and a pre-purchase inspection protects buyers and sellers alike. We're happy to point you toward local detailers and independent shops in the Chippewa Valley that enthusiasts here use &mdash; just ask when you book your listing, or email <a class="inline-link" href="{e(pkg_mailto('Local Detailer / Shop Recommendation'))}">{e(list_email)}</a>.
+            A clean car photographs better and sells faster, and a pre-purchase inspection protects buyers and sellers alike. Below is a local Chippewa Valley detailer that enthusiasts here use &mdash; and if you're looking for an independent shop for a pre-purchase inspection, just ask when you book your listing or email <a class="inline-link" href="{e(pkg_mailto('Local Shop Recommendation'))}">{e(list_email)}</a>.
           </p>
+
+          <a class="rec-card" href="https://www.facebook.com/TwoStepDetailing" target="_blank" rel="noopener noreferrer">
+            <div class="rec-media">
+              <img src="../assets/two-step-detailing.jpg" alt="Two Step Detailing — Paint Correction, Ceramic Coatings, Wheel &amp; Glass Coatings" width="1024" height="576" loading="lazy">
+            </div>
+            <div class="rec-body">
+              <span class="rec-kicker">Friendly Local Recommendation</span>
+              <h3>Two Step Detailing</h3>
+              <p class="rec-services">Detailing &middot; Paint Correction &middot; Ceramic, Wheel &amp; Glass Coatings</p>
+              <p class="rec-desc">A trusted local shop in the Chippewa Valley worth checking out if you want your car looking its best before a photo shoot or sale.</p>
+              <span class="rec-cta">Visit on Facebook &rarr;</span>
+            </div>
+          </a>
+
           <p class="services-disclaimer">
-            Recommended providers are independent businesses. Any detailing or inspection work is contracted and paid directly between you and the provider; wiscars.in does not perform, supervise, or guarantee their work, pricing, or findings, and an inspection report is the inspector's opinion at that time, not a warranty on the vehicle.
+            Recommended providers are independent businesses shared strictly as a friendly local recommendation &mdash; wiscars.in has no partnership, affiliation, or referral arrangement with them and does not offer discounts on their services. Any detailing or inspection work is contracted and paid directly between you and the provider; wiscars.in does not perform, supervise, or guarantee their work, pricing, or findings, and an inspection report is the inspector's opinion at that time, not a warranty on the vehicle.
           </p>
         </div>
       </section>
