@@ -1,7 +1,7 @@
 # Proposal 000: Wiscarsin Current State, Architecture & Roadmap
 
 - **Status:** Accepted (Living Baseline)
-- **Date:** 2026-12-19
+- **Date:** 2026-12-21
 - **Live Site:** https://wiscars.in/
 
 ## 1. Purpose & Positioning
@@ -17,20 +17,21 @@ Wiscarsin operates strictly as an **automotive listing, photography, and inquiry
   - **Listing + Photography + Screening — $699** *(Most Popular)* (everything above + on-location Chippewa Valley shoot, 30+ edited photos; travel beyond ~20 miles of Chippewa Falls quoted per job)
   - **Photography Only — $299** (shoot + edited gallery delivered for the seller's own ads)
 - Wiscarsin does **not** negotiate sales, handle payments/deposits, hold titles, or represent itself as a dealer or broker. Buyers and sellers handle price, test drives, payment, and title transfer directly.
-- Recommended local detailers and independent PPI shops are independent businesses with no warranty or supervision by Wiscarsin.
+- Recommended local detailers and independent PPI shops are independent businesses with no partnership, affiliation, referral fee, discount, warranty, or supervision by Wiscarsin (currently features **Two Step Detailing** as an unpaid friendly local recommendation with permission).
 
 ## 2. Current Live State
 
-### Pages Generated into `docs/`
+### Pages Generated into `docs/` (~54 MB total)
 - `/` — Homepage intro (*"Wisconsin enthusiast cars, listed properly."*) + side-by-side 2-column vehicle grid (Retina-sharp 1600px covers).
-- `/2014-s4/` — **2014 Audi S4 Premium Plus (B8.5)** (`Available`, `$19,000`, 34 photos, 18 categorized mods, plain-English E40 tune section, history bar, maintenance, known flaws).
-- `/s6/` — **2017 Audi S6 Prestige (C7.5)** (`Open to Offers`, `$24k–$26k` anchor, 23 photos, 5 mods, IE published rating disclaimer, history bar, known flaws card).
+- `/2014-s4/` — **2014 Audi S4 Premium Plus (B8.5)** (`Available`, `$19,000`, 34 photos, 18 categorized mods, 720p portrait cold-start MP4 video, plain-English E40 tune section, history bar, maintenance, known flaws).
+- `/s6/` — **2017 Audi S6 Prestige (C7.5)** (`Open to Offers`, `$24k–$26k` anchor, 23 photos, 5 mods, 720p portrait cold-start MP4 video, IE published rating disclaimer, history bar, known flaws card).
 - `/parts/` & `/parts/snow-stage2-wmi/` — Car parts index (with category filter pills) + **Snow Performance Stage 2 WMI Kit** (`$450`, awaiting photos).
-- `/list/` — Services & packages page (`Listing + Inquiry Screening`, `Listing + Photography + Screening`, `Photography Only`), curation standards, 4-step workflow, and Recommended Services (detailing/PPI) section.
+- `/list/` — Services & packages page (`Listing + Inquiry Screening`, `Listing + Photography + Screening`, `Photography Only`), live-until-sold + 90-day screening renewal terms, curation standards, 4-step workflow, and Recommended Services section (featuring **Two Step Detailing** + PPI shop referrals).
 
-### Hosting, DNS & Email
+### Hosting, DNS, Analytics & Email
 - **Hosting:** GitHub Pages serving `main` → `/docs` (with `docs/.nojekyll` and `docs/CNAME`). All internal links use relative paths so the exact same `docs/` output can also deploy to Cloudflare Pages with zero code changes if the repo ever needs to become private.
 - **Domain & SSL:** `wiscars.in` registered on GoDaddy (`4` apex `A` records pointing to GitHub Pages `185.199.108–111.153`), Let's Encrypt HTTPS certificate active and enforced.
+- **Analytics:** Cloudflare Web Analytics (`cloudflare_analytics_token` in `garage.json`) injected across all generated pages—privacy-friendly, no cookie banner, tracks per-listing pageviews and referrers.
 - **Email (iCloud+ Custom Email Domain):**
   - `sales@wiscars.in` — Buyer inquiries on vehicles/parts, listing-package inquiries, and detailer/PPI recommendation requests.
   - `info@wiscars.in` — Footer *"for all other inquiries"*.
@@ -60,7 +61,7 @@ Zero-framework, zero-runtime-dependency static site built with Python 3 stdlib +
   1. Converted to JPEG and EXIF orientation baked into pixel dimensions via `sips`.
   2. Resized to **1600px** (full/Retina card covers, Q82) and **600px** (gallery thumbnails, Q76).
   3. **All EXIF, GPS, XMP, IPTC, and comment metadata stripped** in pure Python (preserving only JFIF and ICC color profiles so Display P3 photos keep accurate color).
-- **Video:** `car.json` `videos` supports both privacy-enhanced **YouTube embeds** (`youtube-nocookie.com`, recommended for walkarounds/4K) and **direct `.mp4`/`.webm`/`.mov`** `<video controls playsinline preload="metadata">` files (keep direct repo videos ≤ 20 MB; GitHub hard limit is 100 MB/file and 1 GB site total).
+- **Video:** `car.json` `videos` supports both privacy-enhanced **YouTube embeds** (`youtube-nocookie.com`, recommended for walkarounds/4K) and **direct `.mp4`/`.webm`/`.mov`** `<video controls playsinline preload="metadata">` files (including `"orientation": "portrait"` for centered 9:16 phone clips and `#t=0.001` first-frame preview on iOS Safari). Short clips (30–40s) are compressed via macOS built-in `avconvert --preset PresetAppleM4V720pHD` (~14–15 MB 720p HD with fast-start `moov` and privacy/GPS metadata stripped automatically; keep direct repo videos ≤ 20 MB, well under GitHub's 100 MB/file and 1 GB site limits).
 - **Social links:** Optional per-listing `facebook_url` (primary CTA when present, with email moving to secondary) and optional `instagram` (`@handle` or URL) rendered with an inline SVG icon.
 
 ## 4. Brand, Design & Copy Guardrails
@@ -80,6 +81,6 @@ Larger features should get their own short proposal (`proposals/001-<topic>.md`)
 1. **Client Listing Intake Workflow:** Standardized checklist/template for onboarding external sellers (photos, records, VIN, flaws, direct seller contact routing vs. screened `sales@wiscars.in` routing).
 2. **Sold Showcase / Archive:** Dedicated `Sold` section or subtle archive once vehicles sell, serving as social proof for `/list/` prospective clients.
 3. **Interactive Filter / Search (when inventory > 6–8 vehicles):** Lightweight client-side filtering on `/` by status (`Available` / `Open to Offers` / `Sold`) or make/price without adding heavy frameworks.
-4. **Video Prep Helper:** Optional `ffmpeg` helper command/doc for compressing short cold-start clips to <15 MB MP4s if local clips are used.
+4. **Automated Video Compression Hook:** Optionally integrate the `avconvert --preset PresetAppleM4V720pHD` workflow directly into `build.py` (or a small helper script) if video volume grows.
 5. **Private-Repo Hosting Migration (if ever needed):** Because `docs/` is pure static HTML with relative paths, migrating from GitHub Pages to Cloudflare Pages requires zero site changes if the source repo ever needs to become private.
 6. **Non-Car Classifieds (Separate Repo):** Any non-automotive items stay off `wiscars.in` in a separate repository/domain so Wiscarsin remains strictly automotive.
