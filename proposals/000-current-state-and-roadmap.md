@@ -6,7 +6,7 @@
 
 ## 1. Purpose & Positioning
 
-**Motoreau (`motoreau.com`)** is a small, handpicked showcase board for enthusiast-owned vehicles and automotive parts in the Chippewa Valley and across Wisconsin. *(Rebranded from the original launch name per [Proposal 001](001-rebrand-to-motoreau.md).)*
+**Motoreau (`motoreau.com`)** is a small, handpicked showcase board for enthusiast-owned vehicles in the Chippewa Valley and across Wisconsin. *(Rebranded from the original launch name per [Proposal 001](001-rebrand-to-motoreau.md).)*
 
 It exists to solve a common private-party problem: Facebook Marketplace and standard classifieds heavily compress photos, bury mod lists, and attract low-effort noise. Motoreau gives every featured vehicle a fast, mobile-first, shareable showcase page with high-resolution galleries, categorized modifications, maintenance history, plain-English ownership notes, and up-front disclosure of known flaws.
 
@@ -25,7 +25,7 @@ Motoreau operates strictly as an **automotive listing, photography, and inquiry-
 - `/` — Homepage intro (*"Wisconsin enthusiast cars, listed properly."*) + side-by-side 2-column vehicle grid (Retina-sharp 1600px covers).
 - `/2014-s4/` — **2014 Audi S4 Premium Plus (B8.5)** (`Available`, `$19,000`, 34 photos, 18 categorized mods, 720p portrait cold-start MP4 video, plain-English E40 tune section, history bar, maintenance, known flaws).
 - `/s6/` — **2017 Audi S6 Prestige (C7.5)** (`Open to Offers`, `$24k–$26k` anchor, 23 photos, 5 mods, 720p portrait cold-start MP4 video, IE published rating disclaimer, history bar, known flaws card).
-- `/parts/` & `/parts/snow-stage2-wmi/` — Car parts index (with category filter pills) + **Snow Performance Stage 2 WMI Kit** (`$450`, awaiting photos).
+- `/parts/` *(currently hidden — `parts/parts.json` support remains in `build.py` if re-enabled later as a bonus for car-listing clients).*
 - `/list/` — Services & packages page (`Listing + Inquiry Screening`, `Listing + Photography + Screening`, `Photography Only`), live-until-sold + 90-day screening renewal terms, curation standards, 4-step workflow, and Recommended Services section (featuring **Two Step Detailing** + PPI shop referrals).
 
 ### Hosting, DNS, Analytics & Email

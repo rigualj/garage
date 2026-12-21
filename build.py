@@ -731,7 +731,7 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
 
     return render_page_shell(
         title=garage.get("title") or "Motoreau",
-        description=garage.get("subtitle") or "Private-party vehicles and parts.",
+        description=garage.get("subtitle") or "Curated enthusiast vehicles in Wisconsin.",
         asset_prefix="",
         home_href="./",
         garage=garage,
@@ -1829,6 +1829,8 @@ def main() -> int:
             (out_dir / "index.html").write_text(part_html, encoding="utf-8")
             print(f"  -> docs/parts/{item['slug']}/index.html ({len(item['photos'])} photos)")
         (parts_out_root / "index.html").write_text(render_parts_index(garage, part_entries), encoding="utf-8")
+    elif (DOCS_DIR / "parts").exists():
+        shutil.rmtree(DOCS_DIR / "parts")
 
     list_out = DOCS_DIR / "list"
     list_out.mkdir(parents=True, exist_ok=True)
