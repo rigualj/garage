@@ -1,23 +1,23 @@
-# Proposal 000: Wiscarsin Current State, Architecture & Roadmap
+# Proposal 000: Motoreau Current State, Architecture & Roadmap
 
 - **Status:** Accepted (Living Baseline)
 - **Date:** 2026-12-21
-- **Live Site:** https://wiscars.in/
+- **Live Site:** https://motoreau.com/
 
 ## 1. Purpose & Positioning
 
-**Wiscarsin (`wiscars.in`)** is a small, handpicked showcase board for enthusiast-owned vehicles and automotive parts in Wisconsin (centered around the Chippewa Valley).
+**Motoreau (`motoreau.com`)** is a small, handpicked showcase board for enthusiast-owned vehicles and automotive parts in the Chippewa Valley and across Wisconsin. *(Rebranded from the original launch name per [Proposal 001](001-rebrand-to-motoreau.md).)*
 
-It exists to solve a common private-party problem: Facebook Marketplace and standard classifieds heavily compress photos, bury mod lists, and attract low-effort noise. Wiscarsin gives every featured vehicle a fast, mobile-first, shareable showcase page with high-resolution galleries, categorized modifications, maintenance history, plain-English ownership notes, and up-front disclosure of known flaws.
+It exists to solve a common private-party problem: Facebook Marketplace and standard classifieds heavily compress photos, bury mod lists, and attract low-effort noise. Motoreau gives every featured vehicle a fast, mobile-first, shareable showcase page with high-resolution galleries, categorized modifications, maintenance history, plain-English ownership notes, and up-front disclosure of known flaws.
 
 ### Service Model & Legal Boundaries (Wisconsin)
-Wiscarsin operates strictly as an **automotive listing, photography, and inquiry-screening service**—**not** a motor vehicle dealer, consignment lot, or broker (see Wis. Stat. § 218.0114 / Wis. Admin. Code Trans 138–139):
+Motoreau operates strictly as an **automotive listing, photography, and inquiry-screening service**—**not** a motor vehicle dealer, consignment lot, or broker (see Wis. Stat. § 218.0114 / Wis. Admin. Code Trans 138–139):
 - Flat-fee packages paid up front, never contingent on a vehicle selling:
   - **Listing + Inquiry Screening — $399** (listing stays live until sold with periodic availability check-ins and price/status updates; includes 90 days of inquiry screening—spam/lowball filtering, serious buyers forwarded with a summary; extendable after 90 days at **$99 / 30 days** or **$149 / 60 days**, or switch inquiries directly to the seller at no extra charge)
   - **Listing + Photography + Screening — $699** *(Most Popular)* (everything above + on-location Chippewa Valley shoot, 30+ edited photos; travel beyond ~20 miles of Chippewa Falls quoted per job)
   - **Photography Only — $299** (shoot + edited gallery delivered for the seller's own ads)
-- Wiscarsin does **not** negotiate sales, handle payments/deposits, hold titles, or represent itself as a dealer or broker. Buyers and sellers handle price, test drives, payment, and title transfer directly.
-- Recommended local detailers and independent PPI shops are independent businesses with no partnership, affiliation, referral fee, discount, warranty, or supervision by Wiscarsin (currently features **Two Step Detailing** as an unpaid friendly local recommendation with permission).
+- Motoreau does **not** negotiate sales, handle payments/deposits, hold titles, or represent itself as a dealer or broker. Buyers and sellers handle price, test drives, payment, and title transfer directly.
+- Recommended local detailers and independent PPI shops are independent businesses with no partnership, affiliation, referral fee, discount, warranty, or supervision by Motoreau (currently features **Two Step Detailing** as an unpaid friendly local recommendation with permission).
 
 ## 2. Current Live State
 
@@ -30,11 +30,11 @@ Wiscarsin operates strictly as an **automotive listing, photography, and inquiry
 
 ### Hosting, DNS, Analytics & Email
 - **Hosting:** GitHub Pages serving `main` → `/docs` (with `docs/.nojekyll` and `docs/CNAME`). All internal links use relative paths so the exact same `docs/` output can also deploy to Cloudflare Pages with zero code changes if the repo ever needs to become private.
-- **Domain & SSL:** `wiscars.in` registered on GoDaddy (`4` apex `A` records pointing to GitHub Pages `185.199.108–111.153`), Let's Encrypt HTTPS certificate active and enforced.
+- **Domain & SSL:** `motoreau.com` registered on GoDaddy (`4` apex `A` records pointing to GitHub Pages `185.199.108–111.153` + `www` `CNAME` → `rigualj.github.io`), Let's Encrypt HTTPS certificate enforced once provisioned.
 - **Analytics:** Cloudflare Web Analytics (`cloudflare_analytics_token` in `garage.json`) injected across all generated pages—privacy-friendly, no cookie banner, tracks per-listing pageviews and referrers.
 - **Email (iCloud+ Custom Email Domain):**
-  - `sales@wiscars.in` — Buyer inquiries on vehicles/parts, listing-package inquiries, and detailer/PPI recommendation requests.
-  - `info@wiscars.in` — Footer *"for all other inquiries"*.
+  - `sales@motoreau.com` — Buyer inquiries on vehicles/parts, listing-package inquiries, and detailer/PPI recommendation requests.
+  - `info@motoreau.com` — Footer *"for all other inquiries"*.
 
 ## 3. Technical Architecture
 
@@ -66,8 +66,8 @@ Zero-framework, zero-runtime-dependency static site built with Python 3 stdlib +
 
 ## 4. Brand, Design & Copy Guardrails
 
-- **Theme:** Modern Motorsport — crisp light editorial body (`#f4f4f5` / `#ffffff`), deep carbon header & performance cards (`#101216` with 3px crimson top accent bar), crimson primary CTAs (`#c81e1e`), tabular numbers on prices, mobile-first layout with sticky mobile CTA bar and responsive odd-tile centering in `.facts-strip`.
-- **Identity:** Inline SVG Wisconsin silhouette with crimson motorsport livery stripe + **`WISCARS.IN`** geometric wordmark (`assets/favicon.svg` + header/footer lockup).
+- **Theme:** Modern Motorsport (Eau Claire Clear-Water Palette) — crisp light editorial body (`#f4f4f5` / `#ffffff`), deep carbon header & performance cards (`#101216` with 3px clear-water blue top accent bar), clear-water motorsport blue primary CTAs (`#0275b8`, bright `#38bdf8`), tabular numbers on prices, mobile-first layout with sticky mobile CTA bar and responsive odd-tile centering in `.facts-strip`.
+- **Identity:** Inline SVG geometric **Motoreau "M" + clear-water river wave** emblem + **`MOTOREAU`** (`MOTOR` + accented `EAU`) wordmark (`assets/favicon.svg` + header/footer lockup).
 - **Voice & Privacy:**
   - Strict **third-person** editorial voice on all listings (*"the seller"*—never `"I"`, `"my"`, `"me"`).
   - Keep listings independent of each other to protect seller privacy.
@@ -76,11 +76,11 @@ Zero-framework, zero-runtime-dependency static site built with Python 3 stdlib +
 
 ## 5. Roadmap & Future Proposal Ideas
 
-Larger features should get their own short proposal (`proposals/001-<topic>.md`) before implementation:
+Larger features should get their own short proposal (`proposals/NNN-<topic>.md`) before implementation:
 
-1. **Client Listing Intake Workflow:** Standardized checklist/template for onboarding external sellers (photos, records, VIN, flaws, direct seller contact routing vs. screened `sales@wiscars.in` routing).
+1. **Client Listing Intake Workflow:** Standardized checklist/template for onboarding external sellers (photos, records, VIN, flaws, direct seller contact routing vs. screened `sales@motoreau.com` routing).
 2. **Sold Showcase / Archive:** Dedicated `Sold` section or subtle archive once vehicles sell, serving as social proof for `/list/` prospective clients.
 3. **Interactive Filter / Search (when inventory > 6–8 vehicles):** Lightweight client-side filtering on `/` by status (`Available` / `Open to Offers` / `Sold`) or make/price without adding heavy frameworks.
 4. **Automated Video Compression Hook:** Optionally integrate the `avconvert --preset PresetAppleM4V720pHD` workflow directly into `build.py` (or a small helper script) if video volume grows.
 5. **Private-Repo Hosting Migration (if ever needed):** Because `docs/` is pure static HTML with relative paths, migrating from GitHub Pages to Cloudflare Pages requires zero site changes if the source repo ever needs to become private.
-6. **Non-Car Classifieds (Separate Repo):** Any non-automotive items stay off `wiscars.in` in a separate repository/domain so Wiscarsin remains strictly automotive.
+6. **Non-Car Classifieds (Separate Repo):** Any non-automotive items stay off `motoreau.com` in a separate repository/domain so Motoreau remains strictly automotive.

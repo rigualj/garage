@@ -484,22 +484,21 @@ BRAND_MARK_SVG = """<svg class="brand-mark" viewBox="0 0 64 64" width="32" heigh
       <stop offset="0%" stop-color="#222631"/>
       <stop offset="100%" stop-color="#111318"/>
     </linearGradient>
-    <linearGradient id="hdr-red" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f87171"/>
-      <stop offset="45%" stop-color="#dc2626"/>
-      <stop offset="100%" stop-color="#991b1b"/>
+    <linearGradient id="hdr-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
     </linearGradient>
-    <clipPath id="hdr-wi-clip">
-      <path d="M 18.1 14 L 25.7 11.9 L 28.8 15.4 L 37.9 19.1 L 43.9 22.3 L 46.8 28.6 L 44.3 33.7 L 51 26.9 L 48.4 33.1 L 47.2 37.8 L 46.2 40.8 L 45.1 47.2 L 45.6 52.1 L 27.4 52.1 L 24.1 47.1 L 23.4 40.2 L 18.6 34.5 L 13.6 31.8 L 13 24.6 L 16.8 19.8 L 16.8 14.6 Z"/>
-    </clipPath>
+    <linearGradient id="hdr-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="48%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#hdr-bg)"/>
   <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#303543" stroke-width="2"/>
-  <g clip-path="url(#hdr-wi-clip)">
-    <rect x="10" y="10" width="44" height="44" fill="#f4f4f5"/>
-    <polygon points="10,48 54,28 54,32 10,52" fill="#101216"/>
-    <polygon points="10,51.5 54,31.5 54,56 10,56" fill="url(#hdr-red)"/>
-  </g>
+  <polygon points="12.5,41 16,15 23.2,15 32.6,30.2 29.1,35.8 27.2,35.8 21.3,25.2 19.2,41" fill="url(#hdr-metal)"/>
+  <polygon points="31.8,35.8 44.6,15 51.8,15 48.3,41 41.6,41 43.8,25.2 37.2,35.8" fill="url(#hdr-blue)"/>
+  <path d="M 12 49 Q 22 45.5 32 48.5 T 51.5 47.5" fill="none" stroke="url(#hdr-blue)" stroke-width="3.2" stroke-linecap="round"/>
 </svg>"""
 
 
@@ -532,8 +531,8 @@ def parse_instagram(raw: str) -> tuple[str, str]:
 
 
 def render_brand_wordmark(title: str) -> str:
-    if title.strip().lower() in ("wiscarsin", "wiscars.in"):
-        return '<span class="brand-wordmark">WISCARS<span class="brand-tld">.IN</span></span>'
+    if title.strip().lower() in ("motoreau", "motoreau.com"):
+        return '<span class="brand-wordmark">MOTOR<span class="brand-tld">EAU</span></span>'
     return f'<span class="brand-wordmark">{e(title)}</span>'
 
 
@@ -565,11 +564,11 @@ def render_page_shell(
     footer_sales_email = (garage.get("footer_sales_email") or "").strip()
     footer_listing_note = garage.get("footer_listing_note") or ""
     footer_listing_email = (garage.get("footer_listing_email") or "").strip()
-    garage_title = garage.get("title") or "Wiscarsin"
+    garage_title = garage.get("title") or "Motoreau"
 
     sales_note_html = ""
     if footer_note or footer_sales_email:
-        s_href = f"mailto:{footer_sales_email}?subject={quote('Wiscarsin Sales Inquiry')}"
+        s_href = f"mailto:{footer_sales_email}?subject={quote('Motoreau Sales Inquiry')}"
         s_link = (
             f' <a class="footer-link" href="{e(s_href)}">{e(footer_sales_email)}</a>'
             if footer_sales_email
@@ -579,7 +578,7 @@ def render_page_shell(
 
     listing_html = ""
     if footer_listing_note or footer_listing_email:
-        l_href = f"mailto:{footer_listing_email}?subject={quote('Wiscarsin Inquiry')}"
+        l_href = f"mailto:{footer_listing_email}?subject={quote('Motoreau Inquiry')}"
         pkg_link = f'<a class="footer-link" href="{e(asset_prefix)}list/">View listing packages</a>'
         email_part = (
             f' &middot; For all other inquiries, contact <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
@@ -699,8 +698,8 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
 
     home_headline = (garage.get("home_headline") or "Vehicles").strip()
     home_subhead = (garage.get("home_subhead") or "").strip()
-    sales_email = (garage.get("footer_sales_email") or "sales@wiscars.in").strip()
-    list_mailto = f"mailto:{sales_email}?subject={quote('Wiscarsin Listing Inquiry')}"
+    sales_email = (garage.get("footer_sales_email") or "sales@motoreau.com").strip()
+    list_mailto = f"mailto:{sales_email}?subject={quote('Motoreau Listing Inquiry')}"
 
     intro_html = f"""      <div class="home-hero">
         <h1>{e(home_headline)}</h1>
@@ -731,7 +730,7 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
         og_image = f'{site_url}/{entries[0]["slug"]}/{entries[0]["photos"][0]["full"]}'
 
     return render_page_shell(
-        title=garage.get("title") or "Wiscarsin",
+        title=garage.get("title") or "Motoreau",
         description=garage.get("subtitle") or "Private-party vehicles and parts.",
         asset_prefix="",
         home_href="./",
@@ -1220,7 +1219,7 @@ def render_car_page(
     desc_bits = [b for b in [full_title, price_str or price_text, mileage_str, location] if b]
 
     return render_page_shell(
-        title=f"{full_title} — {garage.get('title') or 'Wiscarsin'}",
+        title=f"{full_title} — {garage.get('title') or 'Motoreau'}",
         description=" • ".join(desc_bits),
         asset_prefix="../",
         home_href="../",
@@ -1322,7 +1321,7 @@ def render_parts_index(garage: dict, part_entries: list[dict]) -> str:
         og_image = f'{site_url}/parts/{part_entries[0]["slug"]}/{part_entries[0]["photos"][0]["full"]}'
 
     return render_page_shell(
-        title=f"Car Parts — {garage.get('title') or 'Wiscarsin'}",
+        title=f"Car Parts — {garage.get('title') or 'Motoreau'}",
         description=f"Car parts for sale — {garage.get('subtitle') or ''}".strip(" —"),
         asset_prefix="../",
         home_href="../",
@@ -1347,7 +1346,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
     price_text = (part.get("price_text") or "").strip()
     price_note = (part.get("price_note") or "").strip()
     fb_url = safe_url(part.get("facebook_url") or "")
-    contact_email = (part.get("contact_email") or "sales@wiscars.in").strip()
+    contact_email = (part.get("contact_email") or "sales@motoreau.com").strip()
     email_subject = (part.get("email_subject") or f"{title} Inquiry").strip()
     mailto_href = f"mailto:{contact_email}?subject={quote(email_subject)}" if contact_email else ""
     email_cta_label = (part.get("email_cta_label") or f"Email {contact_email}").strip() if contact_email else ""
@@ -1569,7 +1568,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
     desc_bits = [b for b in [title, price_str or price_text, fitment, location] if b]
 
     return render_page_shell(
-        title=f"{title} — {garage.get('title') or 'Wiscarsin'}",
+        title=f"{title} — {garage.get('title') or 'Motoreau'}",
         description=" • ".join(desc_bits),
         asset_prefix="../../",
         home_href="../../",
@@ -1588,7 +1587,7 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
 # ---------------------------------------------------------------------------
 
 def render_list_page(garage: dict, has_parts: bool = False) -> str:
-    list_email = (garage.get("footer_sales_email") or "sales@wiscars.in").strip()
+    list_email = (garage.get("footer_sales_email") or "sales@motoreau.com").strip()
     site_url = (garage.get("site_url") or "").rstrip("/")
 
     def pkg_mailto(subject: str) -> str:
@@ -1598,7 +1597,7 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
       <div class="list-hero">
         <h1>Sell it like an enthusiast, not a classified ad.</h1>
         <p class="list-lead">
-          WISCARS.IN is a handpicked showcase for enthusiast cars in Wisconsin. Every listing gets the treatment most private-party ads skip: a full photo gallery, categorized modifications, maintenance history, honest known-flaws disclosure, and specs a real buyer actually wants. Buyers deal directly with the seller &mdash; no dealer games, no pressure.
+          Motoreau is a handpicked showcase for enthusiast cars in Wisconsin. Every listing gets the treatment most private-party ads skip: a full photo gallery, categorized modifications, maintenance history, honest known-flaws disclosure, and specs a real buyer actually wants. Buyers deal directly with the seller &mdash; no dealer games, no pressure.
         </p>
       </div>
 
@@ -1611,14 +1610,14 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
               <div class="pkg-price">$399</div>
             </div>
             <ul class="bullet-list list-good pkg-list">
-              <li>Full wiscars.in listing page (gallery, specs, mods, maintenance, flaws)</li>
+              <li>Full motoreau.com listing page (gallery, specs, mods, maintenance, flaws)</li>
               <li>Written from your notes and records &mdash; you approve it before it goes live</li>
               <li>Listing stays live until it sells, with price/status updates and periodic availability check-ins included</li>
               <li>90 days of inquiry screening included: spam and lowball noise filtered out, questions already covered in the listing answered, serious buyers forwarded to you with a summary. You handle price, offers, test drives, and the sale itself.</li>
               <li>After 90 days: extend inquiry screening ($99 / 30 days or $149 / 60 days), or switch inquiries directly to you at no extra charge</li>
               <li>Share-ready link for Marketplace, forums, and groups</li>
             </ul>
-            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Inquiry Screening ($399)'))}">Start with Listing + Screening</a>
+            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Motoreau Listing + Inquiry Screening ($399)'))}">Start with Listing + Screening</a>
           </div>
 
           <div class="card pkg-card pkg-featured">
@@ -1632,7 +1631,7 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
               <li>On-location photo shoot in the Chippewa Valley (30+ edited photos: exterior, interior, engine bay, details, flaws)</li>
               <li>Same photographer standard as the cars on this site</li>
             </ul>
-            <a class="btn btn-primary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Listing + Photography + Screening ($699)'))}">Book Full Package</a>
+            <a class="btn btn-primary btn-block pkg-cta" href="{e(pkg_mailto('Motoreau Listing + Photography + Screening ($699)'))}">Book Full Package</a>
           </div>
 
           <div class="card pkg-card">
@@ -1645,13 +1644,13 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
               <li>Delivered for your own ads anywhere</li>
               <li>Same detail-focused standard as the cars on this site</li>
             </ul>
-            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Wiscarsin Photography Only ($299)'))}">Book Photography Only</a>
+            <a class="btn btn-secondary btn-block pkg-cta" href="{e(pkg_mailto('Motoreau Photography Only ($299)'))}">Book Photography Only</a>
           </div>
         </div>
 
         <div class="card section-card terms-card">
           <p>
-            Travel beyond ~20 miles of Chippewa Falls is quoted per job. Fees are for listing and photography services and are due before work begins; they are not contingent on the vehicle selling. <strong>wiscars.in is not a dealer</strong> and does not negotiate sales or handle payment or titles &mdash; buyers and sellers deal directly with each other.
+            Travel beyond ~20 miles of Chippewa Falls is quoted per job. Fees are for listing and photography services and are due before work begins; they are not contingent on the vehicle selling. <strong>Motoreau is not a dealer</strong> and does not negotiate sales or handle payment or titles &mdash; buyers and sellers deal directly with each other.
           </p>
         </div>
       </section>
@@ -1673,7 +1672,7 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
           <div class="card step-card">
             <span class="step-num">01</span>
             <h3>Send your car details</h3>
-            <p>Email <a class="inline-link" href="{e(pkg_mailto('Wiscarsin Listing Inquiry'))}">{e(list_email)}</a> with the car, photos if you have them, and records.</p>
+            <p>Email <a class="inline-link" href="{e(pkg_mailto('Motoreau Listing Inquiry'))}">{e(list_email)}</a> with the car, photos if you have them, and records.</p>
           </div>
           <div class="card step-card">
             <span class="step-num">02</span>
@@ -1714,7 +1713,7 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
           </a>
 
           <p class="services-disclaimer">
-            Recommended providers are independent businesses shared strictly as a friendly local recommendation &mdash; wiscars.in has no partnership, affiliation, or referral arrangement with them and does not offer discounts on their services. Any detailing or inspection work is contracted and paid directly between you and the provider; wiscars.in does not perform, supervise, or guarantee their work, pricing, or findings, and an inspection report is the inspector's opinion at that time, not a warranty on the vehicle.
+            Recommended providers are independent businesses shared strictly as a friendly local recommendation &mdash; Motoreau has no partnership, affiliation, or referral arrangement with them and does not offer discounts on their services. Any detailing or inspection work is contracted and paid directly between you and the provider; Motoreau does not perform, supervise, or guarantee their work, pricing, or findings, and an inspection report is the inspector's opinion at that time, not a warranty on the vehicle.
           </p>
         </div>
       </section>
@@ -1724,13 +1723,13 @@ def render_list_page(garage: dict, has_parts: bool = False) -> str:
           <h2>Ready to list your car?</h2>
           <p class="muted">Send a quick note with year, make, model, mileage, and what makes it special.</p>
         </div>
-        <a class="btn btn-primary" href="{e(pkg_mailto('Wiscarsin Listing Inquiry'))}">Email {e(list_email)}</a>
+        <a class="btn btn-primary" href="{e(pkg_mailto('Motoreau Listing Inquiry'))}">Email {e(list_email)}</a>
       </section>
     </section>"""
 
     return render_page_shell(
-        title=f"List a Car — {garage.get('title') or 'Wiscarsin'}",
-        description="Sell your enthusiast car properly on Wiscarsin. Listing packages, photography, and transparent private-party showcases in Wisconsin.",
+        title=f"List a Car — {garage.get('title') or 'Motoreau'}",
+        description="Sell your enthusiast car properly on Motoreau. Listing packages, photography, and transparent private-party showcases in Wisconsin.",
         asset_prefix="../",
         home_href="../",
         garage=garage,

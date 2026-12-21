@@ -1,13 +1,13 @@
 {
-  "title": "Wiscarsin",
+  "title": "Motoreau",
   "subtitle": "Wisconsin enthusiast cars, listed properly.",
-  "site_url": "https://wiscars.in",
-  "custom_domain": "wiscars.in",
+  "site_url": "https://motoreau.com",
+  "custom_domain": "motoreau.com",
   "home_headline": "Wisconsin enthusiast cars, listed properly.",
-  "home_subhead": "WISCARS.IN is a small, curated board for enthusiast-owned cars in Wisconsin — every listing shows modifications, maintenance, and known flaws up front. Listings are reviewed by hand before they go live.",
+  "home_subhead": "Motoreau is a small, curated board for enthusiast-owned cars in the Chippewa Valley and across Wisconsin — every listing shows modifications, maintenance, and known flaws up front. Listings are reviewed by hand before they go live.",
   "footer_note": "Private-party sales only; all vehicles and parts sold as-is. Vehicle, parts & listing inquiries:",
-  "footer_sales_email": "sales@wiscars.in",
-  "footer_listing_note": "Want your car showcased on Wiscarsin?",
-  "footer_listing_email": "info@wiscars.in",
-  "cloudflare_analytics_token": "b8d407d49e684f63906c04d4a7c5fade"
+  "footer_sales_email": "sales@motoreau.com",
+  "footer_listing_note": "Want your car showcased on Motoreau?",
+  "footer_listing_email": "info@motoreau.com",
+  "cloudflare_analytics_token": ""
 }
