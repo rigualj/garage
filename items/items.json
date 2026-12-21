@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "snow-stage2-wmi",
+    "published": true,
+    "item_type": "part",
+    "status": "Available",
+    "order": 1,
+    "title": "Snow Performance Stage 2 WMI Kit",
+    "brand": "Snow Performance",
+    "model": "Stage 2",
+    "category": "auto-parts",
+    "category_label": "Auto Parts",
+    "fitment": "Forced Induction / Universal",
+    "condition": "used_good",
+    "condition_label": "New in box controller / Used pump",
+    "price": 450,
+    "price_type": "obo",
+    "price_note": "",
+    "delivery": ["public_meetup"],
+    "shipping": "Local pickup in Chippewa Falls, WI (shipping available at buyer's expense)",
+    "location": "Chippewa Falls, WI",
+    "latitude": 44.9366,
+    "longitude": -91.3929,
+    "facebook_url": "",
+    "contact_email": "sales@motoreau.com",
+    "included": [
+      "New-in-box Snow Performance Stage 2 controller",
+      "Used WMI pump"
+    ],
+    "missing_or_flaws": [],
+    "description": [
+      "Snow Performance Stage 2 Water-Methanol Injection (WMI) kit for forced-induction vehicles.",
+      "Includes a brand-new, new-in-box controller paired with a used WMI pump."
+    ],
+    "marketplace_description": "Snow Performance Stage 2 Water-Methanol Injection (WMI) Kit — Chippewa Falls, WI\n$450 OBO. Local pickup in Chippewa Falls (shipping available).\n\nUniversal forced-induction water-meth injection kit. Includes a brand-new, new-in-box Stage 2 controller paired with a used WMI pump.\n\nDetails & photos: https://motoreau.com/items/snow-stage2-wmi/\nPrivate-party sale, as-is. Message here or email sales@motoreau.com.",
+    "details": {
+      "Controller": "New in box",
+      "WMI Pump": "Used",
+      "Fitment": "Forced Induction / Universal"
+    },
+    "cover_photo": "",
+    "photo_order": [],
+    "photo_captions": {},
+    "last_updated": "2026-12-21"
+  }
+]

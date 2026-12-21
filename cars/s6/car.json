@@ -107,6 +107,28 @@
     }
   ],
   "show_mod_costs": false,
+  "marketplace": {
+    "listing_id": "2017-audi-s6",
+    "price_type": "open-to-offers",
+    "condition": null,
+    "cross_post": false,
+    "category": "vehicles",
+    "body_type": "Sedan",
+    "delivery": ["public_meetup"],
+    "seller_type": "owner",
+    "owners": 2,
+    "latitude": 44.9366,
+    "longitude": -91.3929,
+    "marketplace_title": "2017 Audi S6 Prestige — 4.0T V8 Stage 1 E85, 105k mi",
+    "marketplace_description": "",
+    "included_extras": [
+      "Full service records",
+      "All-weather floor mats",
+      "Two comfort access keys"
+    ],
+    "not_included": [],
+    "last_updated": "2026-12-21"
+  },
   "photo_captions": {
     "jwr09868.jpg": "Front 3/4 view (passenger side) with ECS front lip",
     "jww02351.jpg": "Driver-side profile at sunrise",

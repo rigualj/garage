@@ -34,10 +34,16 @@ from urllib.parse import parse_qs, quote, urlparse
 ROOT = Path(__file__).resolve().parent
 CARS_DIR = ROOT / "cars"
 PARTS_JSON = ROOT / "parts" / "parts.json"
+ITEMS_JSON = ROOT / "items" / "items.json"
 INBOX_DIR = ROOT / "inbox"
 DOCS_DIR = ROOT / "docs"
 ASSETS_SRC_DIR = ROOT / "assets"
 GARAGE_JSON = ROOT / "garage.json"
+
+DEFAULT_CITY = "Chippewa Falls"
+DEFAULT_STATE = "WI"
+DEFAULT_LAT = 44.9366
+DEFAULT_LON = -91.3929
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff"}
 FULL_MAX_PX = 1600
@@ -530,6 +536,301 @@ def parse_instagram(raw: str) -> tuple[str, str]:
     return (f"https://instagram.com/{handle}", f"@{handle}")
 
 
+# ---------------------------------------------------------------------------
+# Machine-readable structured data (schema.org JSON-LD + WillAIm listing spec)
+# ---------------------------------------------------------------------------
+
+def safe_json_script(data: object) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False).replace("</", "<\\/")
+
+
+def numeric_price(price: object) -> int | float | None:
+    if price is None or price == "":
+        return None
+    try:
+        num = float(str(price).replace("$", "").replace(",", "").strip())
+        return int(num) if num.is_integer() else round(num, 2)
+    except ValueError:
+        return None
+
+
+def parse_city_state(location: str) -> tuple[str, str]:
+    loc = (location or "").strip()
+    if "," in loc:
+        city, state = [p.strip() for p in loc.split(",", 1)]
+        return (city or DEFAULT_CITY, state or DEFAULT_STATE)
+    return (loc or DEFAULT_CITY, DEFAULT_STATE)
+
+
+def normalize_status(status: str) -> str:
+    s = (status or "Available").strip().lower()
+    if s == "sold":
+        return "sold"
+    if s == "pending":
+        return "pending"
+    if s in ("open to offers", "open-to-offers", "inquire only", "inquire", "feeler"):
+        return "open-to-offers"
+    return "available"
+
+
+def schema_availability(status: str) -> str:
+    norm = normalize_status(status)
+    if norm == "sold":
+        return "https://schema.org/SoldOut"
+    if norm == "pending":
+        return "https://schema.org/LimitedAvailability"
+    return "https://schema.org/InStock"
+
+
+def schema_condition(condition: str | None) -> str:
+    c = (condition or "").strip().lower()
+    if c == "new":
+        return "https://schema.org/NewCondition"
+    if c == "refurbished":
+        return "https://schema.org/RefurbishedCondition"
+    return "https://schema.org/UsedCondition"
+
+
+def valid_vin(raw: object) -> str:
+    val = str(raw or "").strip().upper()
+    if re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", val):
+        return val
+    return ""
+
+
+def build_car_structured_data(
+    garage: dict,
+    slug: str,
+    car: dict,
+    photos: list[dict],
+    mods: list[dict],
+) -> str:
+    site_url = (garage.get("site_url") or "https://motoreau.com").rstrip("/")
+    page_url = f"{site_url}/{slug}/"
+    photo_urls = [f"{site_url}/{slug}/{p['full']}" for p in photos]
+
+    title = car_title(car)
+    trim = (car.get("trim") or "").strip()
+    full_title = f"{title} {trim}".strip()
+    specs = car.get("specs") or {}
+    mp = car.get("marketplace") or {}
+    status_norm = normalize_status(car.get("status") or "Available")
+    price_num = numeric_price(car.get("price"))
+
+    mileage_val = None
+    if car.get("mileage") not in (None, ""):
+        try:
+            mileage_val = int(str(car["mileage"]).replace(",", "").strip())
+        except ValueError:
+            mileage_val = None
+
+    overview_paras = [str(p).strip() for p in (car.get("overview") or []) if str(p).strip()]
+    summary_desc = overview_paras[0] if overview_paras else (car.get("subtitle") or full_title)
+
+    # 1. schema.org/Car JSON-LD
+    offer: dict[str, object] = {
+        "@type": "Offer",
+        "priceCurrency": "USD",
+        "availability": schema_availability(car.get("status") or "Available"),
+        "itemCondition": schema_condition(mp.get("condition")),
+    }
+    if price_num is not None:
+        offer["price"] = price_num
+
+    ld: dict[str, object] = {
+        "@context": "https://schema.org",
+        "@type": "Car",
+        "name": full_title,
+        "brand": {"@type": "Brand", "name": (car.get("make") or "").strip()},
+        "model": (car.get("model") or "").strip(),
+        "vehicleModelDate": str(car.get("year") or ""),
+    }
+    vin = valid_vin(specs.get("VIN"))
+    if vin:
+        ld["vehicleIdentificationNumber"] = vin
+    if mileage_val is not None:
+        ld["mileageFromOdometer"] = {
+            "@type": "QuantitativeValue",
+            "value": mileage_val,
+            "unitCode": "SMI",
+        }
+    if specs.get("Transmission"):
+        ld["vehicleTransmission"] = str(specs["Transmission"]).strip()
+    if specs.get("Drivetrain"):
+        ld["driveWheelConfiguration"] = str(specs["Drivetrain"]).strip()
+    if specs.get("Fuel Type"):
+        ld["fuelType"] = str(specs["Fuel Type"]).strip()
+    if specs.get("Exterior Color"):
+        ld["color"] = str(specs["Exterior Color"]).strip()
+    if specs.get("Interior Color"):
+        ld["vehicleInteriorColor"] = str(specs["Interior Color"]).strip()
+    body_type = (mp.get("body_type") or specs.get("Body Type") or "").strip()
+    if body_type:
+        ld["bodyType"] = body_type
+    if specs.get("Engine"):
+        ld["vehicleEngine"] = {"@type": "EngineSpecification", "name": str(specs["Engine"]).strip()}
+    ld["offers"] = offer
+    if photo_urls:
+        ld["image"] = photo_urls
+    ld["url"] = page_url
+    ld["description"] = summary_desc
+
+    # 2. Custom WillAIm / Motoreau listing block
+    city, state = parse_city_state(car.get("location") or "")
+    mod_list: list[str] = []
+    for m in mods:
+        bits = [b for b in (m.get("brand"), m.get("part")) if b]
+        label = " ".join(bits)
+        if m.get("notes"):
+            label = f"{label} ({m['notes']})"
+        if label:
+            mod_list.append(label)
+
+    maint_list: list[dict[str, object]] = []
+    for entry in car.get("maintenance") or []:
+        if isinstance(entry, str) and entry.strip():
+            maint_list.append({"item": entry.strip()})
+        elif isinstance(entry, dict) and (entry.get("item") or entry.get("work") or entry.get("description")):
+            rec: dict[str, object] = {
+                "item": str(entry.get("item") or entry.get("work") or entry.get("description")).strip()
+            }
+            if entry.get("date"):
+                rec["date"] = str(entry["date"]).strip()
+            if entry.get("mileage"):
+                rec["mileage"] = str(entry["mileage"]).strip()
+            maint_list.append(rec)
+
+    price_type = (mp.get("price_type") or ("open-to-offers" if status_norm == "open-to-offers" else "obo")).strip()
+    listing_data: dict[str, object] = {
+        "listingId": (mp.get("listing_id") or slug).strip(),
+        "itemType": "vehicle",
+        "url": page_url,
+        "status": status_norm,
+        "price": price_num,
+        "priceType": price_type,
+        "titleStatus": str(specs.get("Title Status") or "").strip(),
+        "owners": mp.get("owners") if "owners" in mp else str(specs.get("Owners") or "").strip(),
+        "accidentHistory": str(specs.get("Accidents") or "").strip(),
+        "locationCity": city,
+        "locationState": state,
+        "latitude": mp.get("latitude", DEFAULT_LAT),
+        "longitude": mp.get("longitude", DEFAULT_LON),
+        "condition": mp.get("condition"),
+        "category": (mp.get("category") or "vehicles").strip(),
+        "delivery": mp.get("delivery") or ["public_meetup"],
+        "sellerType": (mp.get("seller_type") or "owner").strip(),
+        "crossPost": bool(mp.get("cross_post", price_num is not None and bool(mp.get("condition")))),
+        "contactEmail": (car.get("contact_email") or garage.get("footer_sales_email") or "sales@motoreau.com").strip(),
+        "marketplaceTitle": (mp.get("marketplace_title") or full_title).strip(),
+        "marketplaceDescription": (mp.get("marketplace_description") or "").strip(),
+        "photos": photo_urls,
+        "photoOrder": photo_urls,
+        "knownFlaws": [str(x).strip() for x in (car.get("known_flaws") or []) if str(x).strip()],
+        "modifications": mod_list,
+        "maintenance": maint_list,
+        "includedExtras": [str(x).strip() for x in (mp.get("included_extras") or []) if str(x).strip()],
+        "notIncluded": [str(x).strip() for x in (mp.get("not_included") or []) if str(x).strip()],
+        "lastUpdated": str(mp.get("last_updated") or car.get("last_updated") or "").strip(),
+    }
+
+    return (
+        f'  <script type="application/ld+json">\n{safe_json_script(ld)}\n  </script>\n'
+        f'  <script type="application/json" id="motoreau-listing">\n{safe_json_script(listing_data)}\n  </script>'
+    )
+
+
+def build_item_structured_data(
+    garage: dict,
+    slug: str,
+    item: dict,
+    photos: list[dict],
+) -> str:
+    site_url = (garage.get("site_url") or "https://motoreau.com").rstrip("/")
+    page_url = f"{site_url}/items/{slug}/"
+    photo_urls = [f"{site_url}/items/{slug}/{p['full']}" for p in photos]
+
+    title = (item.get("title") or slug).strip()
+    price_num = numeric_price(item.get("price"))
+    status_norm = normalize_status(item.get("status") or "Available")
+    city, state = parse_city_state(item.get("location") or "")
+    item_type = (item.get("item_type") or "general").strip().lower()
+    desc_raw = item.get("description") or []
+    desc_paras = [desc_raw.strip()] if isinstance(desc_raw, str) and desc_raw.strip() else [str(p).strip() for p in desc_raw if str(p).strip()]
+    mp_desc = (item.get("marketplace_description") or "\n\n".join(desc_paras)).strip()
+
+    offer: dict[str, object] = {
+        "@type": "Offer",
+        "priceCurrency": "USD",
+        "availability": schema_availability(item.get("status") or "Available"),
+        "itemCondition": schema_condition(item.get("condition")),
+    }
+    if price_num is not None:
+        offer["price"] = price_num
+
+    ld: dict[str, object] = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": title,
+        "offers": offer,
+        "url": page_url,
+        "description": desc_paras[0] if desc_paras else title,
+    }
+    if item.get("brand"):
+        ld["brand"] = {"@type": "Brand", "name": str(item["brand"]).strip()}
+    if item.get("model"):
+        ld["model"] = str(item["model"]).strip()
+    if photo_urls:
+        ld["image"] = photo_urls
+
+    listing_data: dict[str, object] = {
+        "listingId": (item.get("listing_id") or slug).strip(),
+        "itemType": item_type,
+        "url": page_url,
+        "title": title,
+        "price": price_num,
+        "priceType": (item.get("price_type") or ("free" if price_num == 0 else "obo")).strip(),
+        "condition": item.get("condition"),
+        "category": (item.get("category") or ("auto-parts" if item_type == "part" else "miscellaneous")).strip(),
+        "brand": str(item.get("brand") or "").strip(),
+        "model": str(item.get("model") or "").strip(),
+        "locationCity": city,
+        "locationState": state,
+        "latitude": item.get("latitude", DEFAULT_LAT),
+        "longitude": item.get("longitude", DEFAULT_LON),
+        "delivery": item.get("delivery") or ["public_meetup"],
+        "photos": photo_urls,
+        "photoOrder": photo_urls,
+        "description": mp_desc,
+        "status": status_norm,
+        "contactEmail": (item.get("contact_email") or garage.get("footer_sales_email") or "sales@motoreau.com").strip(),
+        "lastUpdated": str(item.get("last_updated") or "").strip(),
+    }
+
+    optional_fields = [
+        ("fitment", "fitment"),
+        ("shipping", "shipping"),
+        ("age_range", "ageRange"),
+        ("dimensions", "dimensions"),
+        ("weight_limit", "weightLimit"),
+        ("features", "features"),
+        ("included", "included"),
+        ("missing_or_flaws", "missingOrFlaws"),
+        ("cleaned", "cleaned"),
+        ("smoke_free_home", "smokeFreeHome"),
+        ("pet_free_home", "petFreeHome"),
+        ("manufacture_date", "manufactureDate"),
+        ("expiration_date", "expirationDate"),
+    ]
+    for src_key, dst_key in optional_fields:
+        if src_key in item and item[src_key] not in (None, ""):
+            listing_data[dst_key] = item[src_key]
+
+    return (
+        f'  <script type="application/ld+json">\n{safe_json_script(ld)}\n  </script>\n'
+        f'  <script type="application/json" id="motoreau-listing">\n{safe_json_script(listing_data)}\n  </script>'
+    )
+
+
 def render_brand_wordmark(title: str) -> str:
     if title.strip().lower() in ("motoreau", "motoreau.com"):
         return '<span class="brand-wordmark">MOTOR<span class="brand-tld">EAU</span></span>'
@@ -546,9 +847,11 @@ def render_page_shell(
     body_html: str,
     og_image: str = "",
     og_url: str = "",
+    extra_head: str = "",
     extra_body_end: str = "",
     has_parts: bool = False,
     active_nav: str = "cars",
+    unlisted: bool = False,
 ) -> str:
     og_tags = [
         f'<meta property="og:title" content="{e(title)}">',
@@ -560,41 +863,77 @@ def render_page_shell(
     if og_url:
         og_tags.append(f'<meta property="og:url" content="{e(og_url)}">')
 
+    robots_tag = '\n  <meta name="robots" content="noindex, nofollow">' if unlisted else ""
+    extra_head_block = f"\n{extra_head}" if extra_head else ""
+
     footer_note = garage.get("footer_note") or ""
     footer_sales_email = (garage.get("footer_sales_email") or "").strip()
     footer_listing_note = garage.get("footer_listing_note") or ""
     footer_listing_email = (garage.get("footer_listing_email") or "").strip()
     garage_title = garage.get("title") or "Motoreau"
 
-    sales_note_html = ""
-    if footer_note or footer_sales_email:
-        s_href = f"mailto:{footer_sales_email}?subject={quote('Motoreau Sales Inquiry')}"
+    if unlisted:
+        header_html = f"""  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{e(home_href)}" aria-label="Personal Items"><span class="brand-wordmark">PERSONAL <span class="brand-tld">ITEMS</span></span></a>
+      <span class="header-sub">Chippewa Falls, WI</span>
+    </div>
+  </header>"""
+        s_href = f"mailto:{footer_sales_email}?subject={quote('Item Inquiry')}" if footer_sales_email else ""
         s_link = (
-            f' <a class="footer-link" href="{e(s_href)}">{e(footer_sales_email)}</a>'
+            f' Inquiries: <a class="footer-link" href="{e(s_href)}">{e(footer_sales_email)}</a>'
             if footer_sales_email
             else ""
         )
-        sales_note_html = f'<p class="footer-note">{e(footer_note)}{s_link}</p>'
+        footer_html = f"""  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-note">Private-party personal items, sold as-is.{s_link}</p>
+    </div>
+  </footer>"""
+    else:
+        sales_note_html = ""
+        if footer_note or footer_sales_email:
+            s_href = f"mailto:{footer_sales_email}?subject={quote('Motoreau Sales Inquiry')}"
+            s_link = (
+                f' <a class="footer-link" href="{e(s_href)}">{e(footer_sales_email)}</a>'
+                if footer_sales_email
+                else ""
+            )
+            sales_note_html = f'<p class="footer-note">{e(footer_note)}{s_link}</p>'
 
-    listing_html = ""
-    if footer_listing_note or footer_listing_email:
-        l_href = f"mailto:{footer_listing_email}?subject={quote('Motoreau Inquiry')}"
-        pkg_link = f'<a class="footer-link" href="{e(asset_prefix)}list/">View listing packages</a>'
-        email_part = (
-            f' &middot; For all other inquiries, contact <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
-            if footer_listing_email
-            else "."
-        )
-        listing_html = f'<p class="footer-listing">{e(footer_listing_note)} {pkg_link}{email_part}</p>'
+        listing_html = ""
+        if footer_listing_note or footer_listing_email:
+            l_href = f"mailto:{footer_listing_email}?subject={quote('Motoreau Inquiry')}"
+            pkg_link = f'<a class="footer-link" href="{e(asset_prefix)}list/">View listing packages</a>'
+            email_part = (
+                f' &middot; For all other inquiries, contact <a class="footer-link" href="{e(l_href)}">{e(footer_listing_email)}</a>.'
+                if footer_listing_email
+                else "."
+            )
+            listing_html = f'<p class="footer-listing">{e(footer_listing_note)} {pkg_link}{email_part}</p>'
 
-    cars_cls = ' class="nav-link is-active"' if active_nav == "cars" else ' class="nav-link"'
-    parts_cls = ' class="nav-link is-active"' if active_nav == "parts" else ' class="nav-link"'
-    list_cls = ' class="nav-link is-active"' if active_nav == "list" else ' class="nav-link"'
-    nav_items = [f'<a href="{e(home_href)}"{cars_cls}>Cars</a>']
-    if has_parts:
-        nav_items.append(f'<a href="{e(asset_prefix)}parts/"{parts_cls}>Parts</a>')
-    nav_items.append(f'<a href="{e(asset_prefix)}list/"{list_cls}>List a Car</a>')
-    header_right = f'<nav class="header-nav" aria-label="Primary">{"".join(nav_items)}</nav>'
+        cars_cls = ' class="nav-link is-active"' if active_nav == "cars" else ' class="nav-link"'
+        parts_cls = ' class="nav-link is-active"' if active_nav == "parts" else ' class="nav-link"'
+        list_cls = ' class="nav-link is-active"' if active_nav == "list" else ' class="nav-link"'
+        nav_items = [f'<a href="{e(home_href)}"{cars_cls}>Cars</a>']
+        if has_parts:
+            nav_items.append(f'<a href="{e(asset_prefix)}parts/"{parts_cls}>Parts</a>')
+        nav_items.append(f'<a href="{e(asset_prefix)}list/"{list_cls}>List a Car</a>')
+        header_right = f'<nav class="header-nav" aria-label="Primary">{"".join(nav_items)}</nav>'
+
+        header_html = f"""  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{e(home_href)}" aria-label="{e(garage_title)}">{BRAND_MARK_SVG}{render_brand_wordmark(garage_title)}</a>
+      {header_right}
+    </div>
+  </header>"""
+        footer_html = f"""  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
+      {sales_note_html}
+      {listing_html}
+    </div>
+  </footer>"""
 
     cf_token = (garage.get("cloudflare_analytics_token") or "").strip()
     cf_beacon_html = (
@@ -611,31 +950,20 @@ def render_page_shell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{e(title)}</title>
-  <meta name="description" content="{e(description)}">
+  <meta name="description" content="{e(description)}">{robots_tag}
   {"".join(og_tags)}
   <meta name="theme-color" content="#101216">
   <link rel="icon" type="image/svg+xml" href="{e(asset_prefix)}assets/favicon.svg">
-  <link rel="stylesheet" href="{e(asset_prefix)}assets/style.css">
+  <link rel="stylesheet" href="{e(asset_prefix)}assets/style.css">{extra_head_block}
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{e(home_href)}" aria-label="{e(garage_title)}">{BRAND_MARK_SVG}{render_brand_wordmark(garage_title)}</a>
-      {header_right}
-    </div>
-  </header>
+{header_html}
 
   <main>
 {body_html}
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
-      {sales_note_html}
-      {listing_html}
-    </div>
-  </footer>
+{footer_html}
   {extra_body_end}
   <script src="{e(asset_prefix)}assets/app.js" defer></script>
   {cf_beacon_html}
@@ -1218,6 +1546,8 @@ def render_car_page(
     og_url = f"{site_url}/{slug}/" if site_url else ""
     desc_bits = [b for b in [full_title, price_str or price_text, mileage_str, location] if b]
 
+    car_structured_data = build_car_structured_data(garage, slug, car, photos, mods)
+
     return render_page_shell(
         title=f"{full_title} — {garage.get('title') or 'Motoreau'}",
         description=" • ".join(desc_bits),
@@ -1227,6 +1557,7 @@ def render_car_page(
         body_html=body_html,
         og_image=og_image,
         og_url=og_url,
+        extra_head=car_structured_data,
         extra_body_end=lightbox_html,
         has_parts=has_parts,
         active_nav="cars",
@@ -1583,6 +1914,466 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
 
 
 # ---------------------------------------------------------------------------
+# Unlisted Personal Parts & Items pages (/items/ and /items/<slug>/)
+# ---------------------------------------------------------------------------
+
+CONDITION_LABELS = {
+    "new": "New",
+    "used_like_new": "Used — Like New",
+    "used_good": "Used — Good",
+    "used_fair": "Used — Fair",
+    "used": "Used",
+    "refurbished": "Refurbished",
+}
+
+CATEGORY_LABELS = {
+    "auto-parts": "Auto Parts",
+    "family": "Family & Baby",
+    "furniture": "Furniture",
+    "home": "Home",
+    "electronics": "Electronics",
+    "clothing": "Clothing & Apparel",
+    "entertainment": "Entertainment",
+    "hobbies": "Hobbies",
+    "sports": "Sports",
+    "outdoor": "Outdoor",
+    "toys": "Toys",
+    "games": "Games",
+    "garden": "Garden",
+    "pet": "Pet Supplies",
+    "office": "Office",
+    "music": "Music & Instruments",
+    "bikes": "Bikes",
+    "miscellaneous": "Miscellaneous",
+    "free": "Free",
+}
+
+
+def item_category_label(item: dict) -> str:
+    explicit = (item.get("category_label") or "").strip()
+    if explicit:
+        return explicit
+    raw = (item.get("category") or "miscellaneous").strip().lower()
+    return CATEGORY_LABELS.get(raw, raw.replace("-", " ").title())
+
+
+def item_condition_label(item: dict) -> str:
+    explicit = (item.get("condition_label") or "").strip()
+    if explicit:
+        return explicit
+    raw = (item.get("condition") or "").strip().lower()
+    return CONDITION_LABELS.get(raw, raw.replace("_", " ").title())
+
+
+def render_items_index(garage: dict, item_entries: list[dict]) -> str:
+    categories: list[str] = []
+    cat_counts: dict[str, int] = {}
+    cards: list[str] = []
+    index_payload: list[dict[str, object]] = []
+    site_url = (garage.get("site_url") or "https://motoreau.com").rstrip("/")
+
+    for entry in item_entries:
+        item = entry["item"]
+        slug = entry["slug"]
+        photos = entry["photos"]
+        title = (item.get("title") or slug).strip()
+        brand = (item.get("brand") or "").strip()
+        cat_label = item_category_label(item)
+        cond_label = item_condition_label(item)
+        fitment = (item.get("fitment") or "").strip()
+        price_num = numeric_price(item.get("price"))
+        price_str = "Free" if price_num == 0 else format_price(item.get("price"))
+        price_text = (item.get("price_text") or "").strip()
+
+        if cat_label not in cat_counts:
+            categories.append(cat_label)
+            cat_counts[cat_label] = 0
+        cat_counts[cat_label] += 1
+
+        if photos:
+            cover = photos[0]
+            media_html = (
+                f'<img src="{e(slug)}/{e(cover["full"])}" alt="{e(title)}" loading="eager">'
+                f'<span class="photo-count-pill">{len(photos)} photo{"s" if len(photos) != 1 else ""}</span>'
+            )
+        else:
+            media_html = '<div class="card-placeholder"><span>Photos coming soon</span></div>'
+
+        if price_str:
+            price_html = f'<span class="card-price">{e(price_str)}</span>'
+        elif price_text:
+            price_html = f'<span class="card-price price-inquire">{e(price_text)}</span>'
+        else:
+            price_html = '<span class="card-price price-tbd">Price TBD</span>'
+
+        sub_line = fitment or " ".join(b for b in (brand, str(item.get("model") or "").strip()) if b)
+        meta_bits = [b for b in [cond_label, cat_label] if b]
+        sub_html = f'<p class="card-sub">{e(sub_line)}</p>' if sub_line else ""
+        meta_html = f'<p class="card-meta">{e(" • ".join(meta_bits))}</p>' if meta_bits else ""
+
+        cards.append(
+            f"""      <a class="car-card part-card" href="./{e(slug)}/" data-part-cat="{e(cat_label)}">
+        <div class="card-media">
+          {media_html}
+          {status_badge(item.get("status") or "Available")}
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h2 class="card-title">{e(title)}</h2>
+            {price_html}
+          </div>
+          {sub_html}
+          {meta_html}
+        </div>
+      </a>"""
+        )
+
+        index_payload.append(
+            {
+                "listingId": (item.get("listing_id") or slug).strip(),
+                "slug": slug,
+                "itemType": (item.get("item_type") or "general").strip().lower(),
+                "title": title,
+                "url": f"{site_url}/items/{slug}/",
+                "price": price_num,
+                "priceType": (item.get("price_type") or ("free" if price_num == 0 else "obo")).strip(),
+                "status": normalize_status(item.get("status") or "Available"),
+                "category": (item.get("category") or "miscellaneous").strip(),
+                "condition": item.get("condition"),
+                "photosCount": len(photos),
+                "lastUpdated": str(item.get("last_updated") or "").strip(),
+            }
+        )
+
+    filter_html = ""
+    if len(categories) > 1:
+        pills = [f'<button type="button" class="filter-pill is-active" data-part-filter="all">All ({len(item_entries)})</button>']
+        for cat in categories:
+            pills.append(
+                f'<button type="button" class="filter-pill" data-part-filter="{e(cat)}">{e(cat)} ({cat_counts[cat]})</button>'
+            )
+        filter_html = f'<div class="filter-bar parts-filter">{"".join(pills)}</div>'
+
+    if cards:
+        content_html = f"""      {filter_html}
+      <div class="parts-grid">
+{chr(10).join(cards)}
+      </div>"""
+    else:
+        content_html = """      <div class="empty-state">
+        <h2>No items listed right now</h2>
+        <p class="muted">Check back soon.</p>
+      </div>"""
+
+    grid_html = f"""    <section class="container garage-section">
+      <div class="home-hero">
+        <h1>Personal Parts &amp; Items for Sale</h1>
+        <p class="home-subhead">Local private-party items in Chippewa Falls, WI. Click any listing for full photos, specs, and pickup details.</p>
+      </div>
+{content_html}
+    </section>"""
+
+    extra_head = f'  <script type="application/json" id="motoreau-items-index">\n{safe_json_script({"items": index_payload})}\n  </script>'
+
+    return render_page_shell(
+        title="Personal Parts & Items — Chippewa Falls, WI",
+        description="Private-party personal parts and items for sale in Chippewa Falls, WI.",
+        asset_prefix="../",
+        home_href="./",
+        garage=garage,
+        body_html=grid_html,
+        og_url=f"{site_url}/items/",
+        extra_head=extra_head,
+        unlisted=True,
+    )
+
+
+def render_item_page(garage: dict, slug: str, item: dict, photos: list[dict]) -> str:
+    title = (item.get("title") or slug).strip()
+    brand = (item.get("brand") or "").strip()
+    model = (item.get("model") or "").strip()
+    fitment = (item.get("fitment") or "").strip()
+    cond_label = item_condition_label(item)
+    cat_label = item_category_label(item)
+    shipping = (item.get("shipping") or "").strip()
+    location = (item.get("location") or f"{DEFAULT_CITY}, {DEFAULT_STATE}").strip()
+    price_num = numeric_price(item.get("price"))
+    price_str = "Free" if price_num == 0 else format_price(item.get("price"))
+    price_text = (item.get("price_text") or "").strip()
+    price_type_raw = (item.get("price_type") or "").strip().lower()
+    price_type_disp = {"firm": "Firm", "obo": "OBO", "free": "Free"}.get(price_type_raw, "")
+    price_note = (item.get("price_note") or (price_type_disp if price_num and price_type_disp else "")).strip()
+
+    fb_url = safe_url(item.get("facebook_url") or "")
+    contact_email = (item.get("contact_email") or garage.get("footer_sales_email") or "sales@motoreau.com").strip()
+    email_subject = (item.get("email_subject") or f"{title} Inquiry").strip()
+    mailto_href = f"mailto:{contact_email}?subject={quote(email_subject)}" if contact_email else ""
+    email_cta_label = (item.get("email_cta_label") or f"Email {contact_email}").strip() if contact_email else ""
+    contact_hint = (
+        item.get("contact_hint")
+        or f"Questions or want to arrange pickup? Email {contact_email} or message on Facebook Marketplace."
+    ).strip()
+
+    def cta_button(label: str = "Message on Facebook", extra_cls: str = "", mobile: bool = False) -> str:
+        if fb_url:
+            return (
+                f'<a class="btn btn-primary {extra_cls}" href="{e(fb_url)}" '
+                f'target="_blank" rel="noopener noreferrer">{e(label)}</a>'
+            )
+        if mailto_href:
+            btn_text = "Email Seller" if mobile else email_cta_label
+            return f'<a class="btn btn-primary {extra_cls}" href="{e(mailto_href)}">{e(btn_text)}</a>'
+        return f'<span class="btn btn-disabled {extra_cls}" aria-disabled="true">Contact Coming Soon</span>'
+
+    secondary_email_btn = (
+        f'<a class="btn btn-secondary btn-block" href="{e(mailto_href)}">Email {e(contact_email)}</a>'
+        if (fb_url and mailto_href)
+        else ""
+    )
+
+    if photos:
+        hero = photos[0]
+        w_attr = f' width="{hero["width"]}"' if hero["width"] else ""
+        h_attr = f' height="{hero["height"]}"' if hero["height"] else ""
+        preview_thumbs = []
+        for idx, ph in enumerate(photos[1:5], start=1):
+            is_last_more = idx == 4 and len(photos) > 5
+            overlay = f'<span class="more-overlay">+{len(photos) - 5} more</span>' if is_last_more else ""
+            preview_thumbs.append(
+                f'<button type="button" class="hero-thumb" data-lightbox-index="{idx}" aria-label="View photo {idx + 1}">'
+                f'<img src="{e(ph["thumb"])}" alt="{e(ph["caption"] or f"{title} photo {idx + 1}")}" loading="eager">'
+                f"{overlay}</button>"
+            )
+        side_grid = f'<div class="hero-side">{"".join(preview_thumbs)}</div>' if preview_thumbs else ""
+        hero_html = f"""    <section class="gallery-hero-wrap container">
+      <div class="gallery-hero{' gallery-hero-solo' if not preview_thumbs else ''}">
+        <button type="button" class="hero-main" data-lightbox-index="0" aria-label="View main photo">
+          <img src="{e(hero["full"])}" alt="{e(hero["caption"] or title)}"{w_attr}{h_attr}>
+          <span class="view-all-pill">View all {len(photos)} photo{'s' if len(photos) != 1 else ''}</span>
+        </button>
+        {side_grid}
+      </div>
+    </section>"""
+    else:
+        hero_html = """    <section class="gallery-hero-wrap container">
+      <div class="hero-placeholder">
+        <p class="hero-placeholder-title">Photos coming soon</p>
+        <p class="muted">Item photos will be posted here shortly.</p>
+      </div>
+    </section>"""
+
+    facts: list[tuple[str, str]] = []
+    if cond_label:
+        facts.append(("Condition", cond_label))
+    if cat_label:
+        facts.append(("Category", cat_label))
+    if fitment:
+        facts.append(("Fitment", fitment))
+    elif brand:
+        facts.append(("Brand", f"{brand} {model}".strip() if model else brand))
+    if shipping:
+        facts.append(("Pickup / Shipping", shipping))
+    elif location:
+        facts.append(("Location", location))
+
+    facts_html = ""
+    if facts:
+        items_html = "".join(
+            f'<div class="fact"><span class="fact-label">{e(k)}</span><span class="fact-val">{e(v)}</span></div>'
+            for k, v in facts
+        )
+        facts_html = f'<div class="facts-strip">{items_html}</div>'
+
+    desc_raw = item.get("description") or []
+    desc_paras = [desc_raw.strip()] if isinstance(desc_raw, str) and desc_raw.strip() else [str(p).strip() for p in desc_raw if str(p).strip()]
+    desc_html = ""
+    if desc_paras:
+        p_tags = "".join(f"<p>{e(p)}</p>" for p in desc_paras)
+        desc_html = f"""      <section class="card section-card">
+        <h2>Details</h2>
+        <div class="prose">{p_tags}</div>
+      </section>"""
+
+    # Features / Included / Flaws cards
+    good_items = [str(x).strip() for x in (item.get("features") or []) if str(x).strip()]
+    inc_items = [str(x).strip() for x in (item.get("included") or []) if str(x).strip()]
+    flaw_items = [str(x).strip() for x in (item.get("missing_or_flaws") or []) if str(x).strip()]
+    list_cols: list[str] = []
+    if good_items or inc_items:
+        combined = good_items + [f"Includes: {x}" for x in inc_items]
+        lis = "".join(f"<li>{e(x)}</li>" for x in combined)
+        heading = "Features &amp; Included" if (good_items and inc_items) else ("Features" if good_items else "What's Included")
+        list_cols.append(f'<div class="card section-card"><h2>{heading}</h2><ul class="bullet-list list-good">{lis}</ul></div>')
+    if flaw_items:
+        lis = "".join(f"<li>{e(x)}</li>" for x in flaw_items)
+        list_cols.append(f'<div class="card section-card"><h2>Known Flaws / Notes</h2><ul class="bullet-list list-flaw">{lis}</ul></div>')
+    lists_html = (
+        f'<div class="two-col{" single-col" if len(list_cols) == 1 else ""}">{"".join(list_cols)}</div>'
+        if list_cols
+        else ""
+    )
+
+    # Structured specs / item info table
+    detail_rows: list[tuple[str, str]] = []
+    if brand:
+        detail_rows.append(("Brand", brand))
+    if model:
+        detail_rows.append(("Model", model))
+    if item.get("age_range"):
+        detail_rows.append(("Age Range", str(item["age_range"]).strip()))
+    if item.get("weight_limit"):
+        detail_rows.append(("Weight Limit", str(item["weight_limit"]).strip()))
+    if item.get("dimensions"):
+        detail_rows.append(("Dimensions", str(item["dimensions"]).strip()))
+    if item.get("manufacture_date"):
+        detail_rows.append(("Manufacture Date", str(item["manufacture_date"]).strip()))
+    if item.get("expiration_date"):
+        detail_rows.append(("Expiration Date", str(item["expiration_date"]).strip()))
+    if "cleaned" in item and item["cleaned"] is not None:
+        detail_rows.append(("Cleaned", "Yes" if item["cleaned"] else "No"))
+    if "smoke_free_home" in item and item["smoke_free_home"] is not None:
+        detail_rows.append(("Smoke-Free Home", "Yes" if item["smoke_free_home"] else "No"))
+    if "pet_free_home" in item and item["pet_free_home"] is not None:
+        detail_rows.append(("Pet-Free Home", "Yes" if item["pet_free_home"] else "No"))
+    seen_keys = {k.lower() for k, _ in detail_rows}
+    for k, v in (item.get("details") or {}).items():
+        if str(v or "").strip() and k.lower() not in seen_keys:
+            detail_rows.append((k, str(v).strip()))
+            seen_keys.add(k.lower())
+
+    details_html = ""
+    if detail_rows:
+        rows = "".join(f'<div class="spec-row"><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in detail_rows)
+        details_html = f"""      <section class="card section-card">
+        <h2>Item Info</h2>
+        <dl class="specs-grid">{rows}</dl>
+      </section>"""
+
+    gallery_html = ""
+    if len(photos) > 1:
+        thumb_parts: list[str] = []
+        for i, ph in enumerate(photos):
+            cap_html = f'<span class="gallery-cap">{e(ph["caption"])}</span>' if ph["caption"] else ""
+            thumb_parts.append(
+                f'<button type="button" class="gallery-item" data-lightbox-index="{i}" aria-label="View photo {i + 1}">'
+                f'<img src="{e(ph["thumb"])}" alt="{e(ph["caption"] or f"{title} photo {i + 1}")}" loading="lazy">'
+                f"{cap_html}</button>"
+            )
+        gallery_html = f"""      <section class="card section-card" id="photos">
+        <div class="section-head">
+          <h2>All Photos <span class="count-muted">({len(photos)})</span></h2>
+        </div>
+        <div class="photo-grid">{"".join(thumb_parts)}</div>
+      </section>"""
+
+    if price_str:
+        price_block = f'<div class="price-val">{e(price_str)}</div>'
+    elif price_text:
+        price_block = f'<div class="price-val price-inquire">{e(price_text)}</div>'
+    else:
+        price_block = '<div class="price-val price-tbd">Price TBD</div>'
+    if price_note:
+        price_block += f'<div class="price-note">{e(price_note)}</div>'
+
+    subtitle_bits = [b for b in [brand, model, fitment] if b]
+    subtitle_line = " • ".join(subtitle_bits)
+
+    body_html = f"""    <div class="container breadcrumb-row">
+      <a class="back-link" href="../">&larr; All personal items</a>
+      <button type="button" class="btn-ghost" data-copy-link>Copy link</button>
+    </div>
+
+    <section class="container title-bar">
+      <div class="title-left">
+        <div class="title-badges">
+          {status_badge(item.get("status") or "Available")}
+          {f'<span class="loc-pill">{e(location)}</span>' if location else ''}
+        </div>
+        <h1>{e(title)}</h1>
+        {f'<p class="title-sub">{e(subtitle_line)}</p>' if subtitle_line else ''}
+      </div>
+      <div class="title-right">
+        <div class="price-box">{price_block}</div>
+        <div class="title-actions">
+          {cta_button()}
+        </div>
+      </div>
+    </section>
+
+{hero_html}
+
+    <div class="container listing-body">
+      {facts_html}
+      <div class="listing-layout">
+        <div class="listing-main">
+{desc_html}
+{lists_html}
+{details_html}
+{gallery_html}
+        </div>
+        <aside class="listing-aside">
+          <div class="card contact-card">
+            <div class="contact-price">{price_block}</div>
+            <p class="contact-title">{e(title)}</p>
+            {f'<p class="muted contact-meta">{e(" • ".join(b for b in [cond_label, location] if b))}</p>' if (cond_label or location) else ''}
+            {cta_button("View on Facebook Marketplace", "btn-block")}
+            {secondary_email_btn}
+            <button type="button" class="btn btn-secondary btn-block" data-copy-link>Copy listing link</button>
+            <p class="contact-hint">{e(contact_hint)}</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="mobile-bar">
+      <div class="mobile-bar-price">
+        <strong>{e(price_str or price_text or "Price TBD")}</strong>
+        {f'<span>{e(cond_label or location)}</span>' if (cond_label or location) else ''}
+      </div>
+      {cta_button("Message on FB", "btn-sm", mobile=True)}
+    </div>"""
+
+    gallery_json = json.dumps(
+        [{"src": p["full"], "caption": p["caption"], "alt": p["caption"] or f"{title} photo {i + 1}"} for i, p in enumerate(photos)],
+        ensure_ascii=False,
+    ).replace("<", "\\u003c")
+
+    lightbox_html = f"""  <script type="application/json" id="gallery-data">{gallery_json}</script>
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Photo viewer">
+    <button type="button" class="lb-close" id="lb-close" aria-label="Close">&times;</button>
+    <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
+    <figure class="lb-stage">
+      <img id="lb-img" src="" alt="">
+      <figcaption class="lb-caption-bar">
+        <span id="lb-counter"></span>
+        <span id="lb-caption"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next photo">&#8250;</button>
+  </div>"""
+
+    site_url = (garage.get("site_url") or "https://motoreau.com").rstrip("/")
+    og_image = f"{site_url}/items/{slug}/{photos[0]['full']}" if photos else ""
+    og_url = f"{site_url}/items/{slug}/"
+    desc_bits = [b for b in [title, price_str or price_text, cond_label, location] if b]
+    extra_head = build_item_structured_data(garage, slug, item, photos)
+
+    return render_page_shell(
+        title=f"{title} — Personal Items",
+        description=" • ".join(desc_bits),
+        asset_prefix="../../",
+        home_href="../",
+        garage=garage,
+        body_html=body_html,
+        og_image=og_image,
+        og_url=og_url,
+        extra_head=extra_head,
+        extra_body_end=lightbox_html,
+        unlisted=True,
+    )
+
+
+# ---------------------------------------------------------------------------
 # List With Us page (/list/)
 # ---------------------------------------------------------------------------
 
@@ -1832,13 +2623,50 @@ def main() -> int:
     elif (DOCS_DIR / "parts").exists():
         shutil.rmtree(DOCS_DIR / "parts")
 
+    item_entries: list[dict] = []
+    if ITEMS_JSON.is_file():
+        raw_items = json.loads(ITEMS_JSON.read_text(encoding="utf-8"))
+        for item in raw_items:
+            if not isinstance(item, dict) or item.get("published") is False:
+                continue
+            i_slug = (item.get("slug") or slugify_stem(item.get("title") or "item")).strip()
+            print(f"[item] {i_slug}: {item.get('title') or i_slug}")
+            i_photos = process_photos(
+                i_slug,
+                item,
+                sync_photos=args.sync_photos,
+                force_photos=args.force_photos,
+                inbox_dir=INBOX_DIR / "items" / i_slug,
+                photos_dir=DOCS_DIR / "items" / i_slug / "photos",
+            )
+            item_entries.append({"slug": i_slug, "item": item, "photos": i_photos})
+
+    item_entries.sort(key=lambda x: (x["item"].get("order", 999), (x["item"].get("title") or x["slug"]).lower()))
+
+    if item_entries:
+        items_out_root = DOCS_DIR / "items"
+        items_out_root.mkdir(parents=True, exist_ok=True)
+        active_item_slugs = {entry["slug"] for entry in item_entries}
+        for existing in list(items_out_root.iterdir()):
+            if existing.is_dir() and existing.name not in active_item_slugs:
+                shutil.rmtree(existing)
+        for entry in item_entries:
+            out_dir = items_out_root / entry["slug"]
+            out_dir.mkdir(parents=True, exist_ok=True)
+            item_html = render_item_page(garage, entry["slug"], entry["item"], entry["photos"])
+            (out_dir / "index.html").write_text(item_html, encoding="utf-8")
+            print(f"  -> docs/items/{entry['slug']}/index.html ({len(entry['photos'])} photos)")
+        (items_out_root / "index.html").write_text(render_items_index(garage, item_entries), encoding="utf-8")
+    elif (DOCS_DIR / "items").exists():
+        shutil.rmtree(DOCS_DIR / "items")
+
     list_out = DOCS_DIR / "list"
     list_out.mkdir(parents=True, exist_ok=True)
     (list_out / "index.html").write_text(render_list_page(garage, has_parts=has_parts), encoding="utf-8")
 
     index_html = render_garage_index(garage, entries, has_parts=has_parts)
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"[done] Built {len(entries)} car(s), {len(part_entries)} part(s), and /list/ into docs/")
+    print(f"[done] Built {len(entries)} car(s), {len(part_entries)} part(s), {len(item_entries)} unlisted item(s), and /list/ into docs/")
     return 0
 
 

@@ -129,6 +129,30 @@
     }
   ],
   "show_mod_costs": false,
+  "marketplace": {
+    "listing_id": "2014-audi-s4",
+    "price_type": "obo",
+    "condition": "used_good",
+    "category": "vehicles",
+    "body_type": "Sedan",
+    "delivery": ["public_meetup"],
+    "seller_type": "owner",
+    "owners": "4+",
+    "latitude": 44.9366,
+    "longitude": -91.3929,
+    "marketplace_title": "2014 Audi S4 Premium Plus — Stage 2+ Dual Pulley, 111k mi",
+    "marketplace_description": "2014 Audi S4 Premium Plus (B8.5) — Stage 2+ Dual Pulley, 111,000 mi, Chippewa Falls, WI\n$19,000 OBO. Clean WI title in hand, no lien.\n\nMonsoon Gray Metallic over Black/Lunar Silver leather with 2 comfort access keys, tinted windows, and no check engine lights. Recent 2026 maintenance includes new battery, OEM starter, valve covers, and motor mount; DSG service and brakes done ~16k miles ago.\n\nKnown flaws (shown in photos): hood scratch (<3\"), two rear bumper heat-damage spots, front bumper rock chips.\nMods: VastAZ Raceport blower, port-matched ECS throttle body, IE upper/lower pulleys, IE & Jackal Stage 2+ ECU/DSG tunes on VIN (currently IE E40; choose tune at pickup, dongles not included), ECS X-brace/strut bar/sway bars/X-pipe, RSNav Series 4. Stock & uninstalled parts included (Snow WMI kit, CAP test pipes, 2 spoilers).\n\nFull build, maintenance, and 34 photos:\nhttps://motoreau.com/2014-s4/\n\nSerious buyers only, private-party sale, as-is. Email sales@motoreau.com or message here.",
+    "included_extras": [
+      "Stock parts",
+      "Snow Performance Stage 2 water-methanol injection kit (uninstalled)",
+      "CAP test pipes (uninstalled)",
+      "Two trunk spoilers (uninstalled)"
+    ],
+    "not_included": [
+      "Flash dongles (IE / Jackal)"
+    ],
+    "last_updated": "2026-12-21"
+  },
   "photo_captions": {
     "jwr07349.jpg": "Front 3/4 view (driver side)",
     "jwr07352.jpg": "Front 3/4 view (passenger side)",
