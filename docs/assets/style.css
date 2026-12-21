@@ -140,13 +140,13 @@ button {
 
 .header-nav .nav-link:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(56, 189, 248, 0.1);
 }
 
 .header-nav .nav-link.is-active {
   color: #ffffff;
-  background: var(--surface-dark-2);
-  border-color: var(--border-dark);
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.42);
 }
 
 /* Footer */
@@ -200,12 +200,16 @@ button {
 }
 
 .site-footer .footer-link {
+  color: var(--accent);
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
+  text-decoration-color: rgba(2, 117, 184, 0.4);
 }
 
 .site-footer .footer-link:hover {
-  color: var(--text);
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
 }
 
 /* Badges */
@@ -236,8 +240,8 @@ button {
 }
 
 .status-inquire {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
 .loc-pill {
@@ -281,7 +285,9 @@ button {
 }
 
 .btn-secondary:hover {
-  background: #f4f4f5;
+  background: #f0f9ff;
+  border-color: rgba(2, 117, 184, 0.4);
+  color: var(--accent-hover);
 }
 
 .btn-disabled {
@@ -340,7 +346,7 @@ button {
 }
 
 .inline-link {
-  color: var(--text);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -348,8 +354,8 @@ button {
 }
 
 .inline-link:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
 }
 
 .garage-intro {
@@ -425,8 +431,12 @@ button {
 
 .car-card:hover {
   transform: translateY(-2px);
-  border-color: #d4d4d8;
-  box-shadow: 0 10px 26px rgba(16, 18, 22, 0.09);
+  border-color: rgba(2, 117, 184, 0.45);
+  box-shadow: 0 10px 26px rgba(2, 117, 184, 0.1);
+}
+
+.car-card:hover .card-title {
+  color: var(--accent);
 }
 
 .card-media {
@@ -507,7 +517,7 @@ button {
 }
 
 .price-inquire {
-  color: #3730a3;
+  color: var(--accent);
   font-weight: 700;
   font-size: 1rem;
 }
@@ -518,9 +528,9 @@ button {
 }
 
 .listing-notice {
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
-  color: #312e81;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0c4a6e;
   border-radius: var(--radius-sm);
   padding: 12px 16px;
   font-size: 0.92rem;
@@ -563,7 +573,7 @@ button {
 }
 
 .back-link:hover {
-  color: var(--text);
+  color: var(--accent);
 }
 
 .title-bar {
@@ -935,7 +945,7 @@ button {
 .perf-tile {
   background: var(--surface-dark-2);
   border: 1px solid var(--border-dark);
-  border-top: 2px solid #323846;
+  border-top: 2px solid rgba(56, 189, 248, 0.45);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   display: flex;
@@ -1072,9 +1082,9 @@ button {
 }
 
 .filter-pill.is-active {
-  background: var(--surface-dark);
+  background: var(--accent);
   color: #ffffff;
-  border-color: var(--surface-dark);
+  border-color: var(--accent);
 }
 
 .table-wrap {
