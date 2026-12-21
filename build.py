@@ -599,8 +599,9 @@ def render_page_shell(
 
     cf_token = (garage.get("cloudflare_analytics_token") or "").strip()
     cf_beacon_html = (
-        f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
-        f'data-cf-beacon=\'{{"token": "{e(cf_token)}"}}\'></script>'
+        f'<!-- Cloudflare Web Analytics --><script type="module" '
+        f'src="https://static.cloudflareinsights.com/beacon.min.js" '
+        f'data-cf-beacon=\'{{"token": "{e(cf_token)}"}}\'></script><!-- End Cloudflare Web Analytics -->'
         if cf_token
         else ""
     )
