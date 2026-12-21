@@ -1026,11 +1026,12 @@ def render_car_page(
     video_cards: list[str] = []
     for v in car.get("videos") or []:
         if isinstance(v, str):
-            v_url, v_title, v_poster = v.strip(), "Walkaround Video", ""
+            v_url, v_title, v_poster, v_orient = v.strip(), "Walkaround Video", "", ""
         else:
             v_url = (v.get("url") or "").strip()
             v_title = (v.get("title") or "Video").strip()
             v_poster = (v.get("poster") or "").strip()
+            v_orient = (v.get("orientation") or "").strip().lower()
         if not v_url:
             continue
         vid = extract_youtube_id(v_url)
@@ -1048,11 +1049,15 @@ def render_car_page(
             )
         elif Path(urlparse(v_url).path).suffix.lower() in {".mp4", ".webm", ".mov"} and not v_url.startswith(("javascript:", "data:")):
             poster_attr = f' poster="{e(v_poster)}"' if v_poster else ""
+            src_url = v_url if ("#" in v_url or v_poster) else f"{v_url}#t=0.001"
+            frame_cls = "video-frame video-native video-portrait" if v_orient == "portrait" else "video-frame video-native"
+            item_cls = "video-item video-item-portrait" if v_orient == "portrait" else "video-item"
+            mime = "video/webm" if Path(urlparse(v_url).path).suffix.lower() == ".webm" else "video/mp4"
             video_cards.append(
-                f'<div class="video-item">'
-                f'<div class="video-frame video-native">'
+                f'<div class="{item_cls}">'
+                f'<div class="{frame_cls}">'
                 f'<video controls playsinline preload="metadata"{poster_attr}>'
-                f'<source src="{e(v_url)}">'
+                f'<source src="{e(src_url)}" type="{mime}">'
                 f"</video>"
                 f"</div>"
                 f'<p class="video-title">{e(v_title)}</p>'

@@ -1191,6 +1191,16 @@ button {
   background: #000;
 }
 
+.video-frame.video-portrait {
+  aspect-ratio: 9 / 16;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.video-item-portrait .video-title {
+  text-align: center;
+}
+
 .video-frame iframe,
 .video-frame video {
   position: absolute;

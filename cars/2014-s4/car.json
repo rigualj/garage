@@ -121,7 +121,13 @@
     { "mileage": "16k miles ago (~95k mi)", "item": "DSG transmission service" },
     { "mileage": "16k miles ago (~95k mi)", "item": "Brakes done" }
   ],
-  "videos": [],
+  "videos": [
+    {
+      "title": "Cold Start & Engine Bay",
+      "url": "videos/cold-start.mp4",
+      "orientation": "portrait"
+    }
+  ],
   "show_mod_costs": false,
   "photo_captions": {
     "jwr07349.jpg": "Front 3/4 view (driver side)",
