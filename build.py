@@ -825,6 +825,18 @@ def build_item_structured_data(
         if src_key in item and item[src_key] not in (None, ""):
             listing_data[dst_key] = item[src_key]
 
+    video_urls: list[str] = []
+    for v in item.get("videos") or []:
+        raw_v = v.strip() if isinstance(v, str) else (v.get("url") or "").strip()
+        if not raw_v:
+            continue
+        if raw_v.startswith(("http://", "https://")):
+            video_urls.append(raw_v)
+        else:
+            video_urls.append(f"{site_url}/items/{slug}/{raw_v.lstrip('./')}")
+    if video_urls:
+        listing_data["videos"] = video_urls
+
     return (
         f'  <script type="application/ld+json">\n{safe_json_script(ld)}\n  </script>\n'
         f'  <script type="application/json" id="motoreau-listing">\n{safe_json_script(listing_data)}\n  </script>'
@@ -1806,6 +1818,54 @@ def render_part_page(garage: dict, slug: str, part: dict, photos: list[dict]) ->
         <div class="photo-grid">{"".join(thumb_parts)}</div>
       </section>"""
 
+    # Videos section (YouTube or direct local .mp4/.webm)
+    video_cards: list[str] = []
+    for v in part.get("videos") or []:
+        if isinstance(v, str):
+            v_url, v_title, v_poster, v_orient = v.strip(), "Demo Video", "", ""
+        else:
+            v_url = (v.get("url") or "").strip()
+            v_title = (v.get("title") or "Video").strip()
+            v_poster = (v.get("poster") or "").strip()
+            v_orient = (v.get("orientation") or "").strip().lower()
+        if not v_url:
+            continue
+        vid = extract_youtube_id(v_url)
+        if vid:
+            video_cards.append(
+                f'<div class="video-item">'
+                f'<div class="video-frame">'
+                f'<iframe src="https://www.youtube-nocookie.com/embed/{e(vid)}?rel=0" '
+                f'title="{e(v_title)}" loading="lazy" '
+                f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+                f'allowfullscreen></iframe>'
+                f"</div>"
+                f'<p class="video-title">{e(v_title)}</p>'
+                f"</div>"
+            )
+        elif Path(urlparse(v_url).path).suffix.lower() in {".mp4", ".webm", ".mov"} and not v_url.startswith(("javascript:", "data:")):
+            poster_attr = f' poster="{e(v_poster)}"' if v_poster else ""
+            src_url = v_url if ("#" in v_url or v_poster) else f"{v_url}#t=0.001"
+            frame_cls = "video-frame video-native video-portrait" if v_orient == "portrait" else "video-frame video-native"
+            item_cls = "video-item video-item-portrait" if v_orient == "portrait" else "video-item"
+            mime = "video/webm" if Path(urlparse(v_url).path).suffix.lower() == ".webm" else "video/mp4"
+            video_cards.append(
+                f'<div class="{item_cls}">'
+                f'<div class="{frame_cls}">'
+                f'<video controls playsinline preload="metadata"{poster_attr}>'
+                f'<source src="{e(src_url)}" type="{mime}">'
+                f"</video>"
+                f"</div>"
+                f'<p class="video-title">{e(v_title)}</p>'
+                f"</div>"
+            )
+    videos_html = ""
+    if video_cards:
+        videos_html = f"""      <section class="card section-card" id="videos">
+        <h2>Video{'s' if len(video_cards) != 1 else ''}</h2>
+        <div class="video-grid">{"".join(video_cards)}</div>
+      </section>"""
+
     if price_str:
         price_block = f'<div class="price-val">{e(price_str)}</div>'
     elif price_text:
@@ -2266,6 +2326,54 @@ def render_item_page(garage: dict, slug: str, item: dict, photos: list[dict]) ->
         <div class="photo-grid">{"".join(thumb_parts)}</div>
       </section>"""
 
+    # Videos section (YouTube or direct local .mp4/.webm)
+    video_cards: list[str] = []
+    for v in item.get("videos") or []:
+        if isinstance(v, str):
+            v_url, v_title, v_poster, v_orient = v.strip(), "Demo Video", "", ""
+        else:
+            v_url = (v.get("url") or "").strip()
+            v_title = (v.get("title") or "Video").strip()
+            v_poster = (v.get("poster") or "").strip()
+            v_orient = (v.get("orientation") or "").strip().lower()
+        if not v_url:
+            continue
+        vid = extract_youtube_id(v_url)
+        if vid:
+            video_cards.append(
+                f'<div class="video-item">'
+                f'<div class="video-frame">'
+                f'<iframe src="https://www.youtube-nocookie.com/embed/{e(vid)}?rel=0" '
+                f'title="{e(v_title)}" loading="lazy" '
+                f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+                f'allowfullscreen></iframe>'
+                f"</div>"
+                f'<p class="video-title">{e(v_title)}</p>'
+                f"</div>"
+            )
+        elif Path(urlparse(v_url).path).suffix.lower() in {".mp4", ".webm", ".mov"} and not v_url.startswith(("javascript:", "data:")):
+            poster_attr = f' poster="{e(v_poster)}"' if v_poster else ""
+            src_url = v_url if ("#" in v_url or v_poster) else f"{v_url}#t=0.001"
+            frame_cls = "video-frame video-native video-portrait" if v_orient == "portrait" else "video-frame video-native"
+            item_cls = "video-item video-item-portrait" if v_orient == "portrait" else "video-item"
+            mime = "video/webm" if Path(urlparse(v_url).path).suffix.lower() == ".webm" else "video/mp4"
+            video_cards.append(
+                f'<div class="{item_cls}">'
+                f'<div class="{frame_cls}">'
+                f'<video controls playsinline preload="metadata"{poster_attr}>'
+                f'<source src="{e(src_url)}" type="{mime}">'
+                f"</video>"
+                f"</div>"
+                f'<p class="video-title">{e(v_title)}</p>'
+                f"</div>"
+            )
+    videos_html = ""
+    if video_cards:
+        videos_html = f"""      <section class="card section-card" id="videos">
+        <h2>Video{'s' if len(video_cards) != 1 else ''}</h2>
+        <div class="video-grid">{"".join(video_cards)}</div>
+      </section>"""
+
     if price_str:
         price_block = f'<div class="price-val">{e(price_str)}</div>'
     elif price_text:
@@ -2309,6 +2417,7 @@ def render_item_page(garage: dict, slug: str, item: dict, photos: list[dict]) ->
 {desc_html}
 {lists_html}
 {details_html}
+{videos_html}
 {gallery_html}
         </div>
         <aside class="listing-aside">

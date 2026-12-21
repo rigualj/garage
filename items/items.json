@@ -1,10 +1,82 @@
 [
   {
+    "slug": "dream-on-me-champ-jumper",
+    "published": true,
+    "item_type": "general",
+    "status": "Available",
+    "order": 1,
+    "title": "Dream On Me Champ Activity Center & Jumper (Yellow)",
+    "brand": "Dream On Me",
+    "model": "Champ Activity Center & Jumper (402-Y)",
+    "category": "family",
+    "category_label": "Family & Baby",
+    "condition": "used_good",
+    "condition_label": "Used — Good",
+    "price": 25,
+    "price_type": "firm",
+    "price_note": "Firm • Local public pickup",
+    "age_range": "6–18 months",
+    "dimensions": "30 x 30 x 33.5 in",
+    "weight_limit": "25 lb (max height 30 in)",
+    "features": [
+      "2-in-1 race-car activity center and stationary jumper",
+      "360-degree rotating washable seat pad",
+      "3 adjustable height positions",
+      "Interactive race-car toy tray with lights and music (tested working)",
+      "Steering wheel, checkered flag, megaphone, traffic light, and ABC bead bar"
+    ],
+    "included": [
+      "Complete jumper frame and bounce arms",
+      "360-degree race-car activity seat with all attached toys",
+      "Washable fabric seat pad"
+    ],
+    "missing_or_flaws": [],
+    "cleaned": true,
+    "smoke_free_home": true,
+    "pet_free_home": false,
+    "delivery": ["public_meetup"],
+    "shipping": "Local pickup in Lake Hallie, WI (public location)",
+    "location": "Lake Hallie, WI",
+    "latitude": 44.9061,
+    "longitude": -91.4410,
+    "facebook_url": "",
+    "contact_email": "sales@motoreau.com",
+    "description": [
+      "Dream On Me Champ 2-in-1 Activity Center and Jumper (Yellow race-car edition, Model 402-Y) in good used condition.",
+      "Cleaned and ready to go from a smoke-free home (home has pets). Lights and music work properly with no known flaws.",
+      "Designed for infants roughly 6–18 months (up to 25 lb / 30 in tall) who can hold their head up unassisted. Features a 360-degree rotating seat, 3 height settings, and an interactive steering wheel and race-themed toy tray."
+    ],
+    "marketplace_description": "Dream On Me Champ Activity Center & Jumper (Yellow) — Used (Good), Lake Hallie, WI\n$25 firm. Public meetup pickup in Lake Hallie.\n\nDream On Me Champ 2-in-1 race-car activity center and stationary jumper (Model 402-Y, 6–18 mo, up to 25 lb / 30 in). 360-degree rotating washable seat, 3 height settings, and interactive race-car toy tray with working lights and music.\n\nIncludes: complete jumper frame, seat pad, and all attached toys. Flaws: none. Cleaned, smoke-free home (home has pets).\n\nPhotos & demo video: https://motoreau.com/items/dream-on-me-champ-jumper/\nCash/Venmo, local public meetup in Lake Hallie.",
+    "details": {
+      "Color": "Yellow",
+      "Height Limit": "30 in",
+      "Lights & Sounds": "Tested working",
+      "Pickup": "Lake Hallie, WI (public location)"
+    },
+    "videos": [
+      {
+        "title": "Lights, Sounds & Jumper Demo",
+        "url": "videos/demo.mp4",
+        "orientation": "portrait"
+      }
+    ],
+    "cover_photo": "01-hero.jpg",
+    "photo_order": [
+      "01-hero.jpg",
+      "02-overhead.jpg"
+    ],
+    "photo_captions": {
+      "01-hero.jpg": "Dream On Me Champ race-car activity center & jumper (close-up)",
+      "02-overhead.jpg": "Full overhead view with base ring and bounce arms"
+    },
+    "last_updated": "2026-12-21"
+  },
+  {
     "slug": "snow-stage2-wmi",
     "published": true,
     "item_type": "part",
     "status": "Available",
-    "order": 1,
+    "order": 2,
     "title": "Snow Performance Stage 2 WMI Kit",
     "brand": "Snow Performance",
     "model": "Stage 2",
