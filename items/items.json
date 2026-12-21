@@ -1,10 +1,83 @@
 [
   {
-    "slug": "dream-on-me-champ-jumper",
+    "slug": "sweety-fox-high-chair",
     "published": true,
     "item_type": "general",
     "status": "Available",
     "order": 1,
+    "title": "Sweety Fox Foldable Baby High Chair with Toy Arch (Grey)",
+    "brand": "Sweety Fox",
+    "model": "Q1 (ASIN B07R4XL5FV)",
+    "category": "family",
+    "category_label": "Family & Baby",
+    "condition": "used_good",
+    "condition_label": "Used — Good",
+    "price": 100,
+    "price_type": "firm",
+    "price_note": "Firm • Local public pickup",
+    "age_range": "0–36 months (high chair mode 6 mo–3 yrs; reclined mode 0–6 mo)",
+    "dimensions": "40.5 x 28 x 20.5 in",
+    "weight_limit": "33 lb (15 kg) high chair / 20 lb (9 kg) reclined",
+    "features": [
+      "7 adjustable seat height positions",
+      "5 backrest recline angles and 3 footrest positions",
+      "5-point safety harness (ASTM F404 / EN 14988 certified)",
+      "Removable BPA-free double tray with dishwasher-safe clip-on insert and rear-leg storage",
+      "Easy-to-wipe grey polyurethane (PU) leatherette seat cushion",
+      "Compact freestanding fold for easy storage",
+      "Detachable plush toy arch (lion, elephant, and giraffe)"
+    ],
+    "included": [
+      "Sweety Fox foldable high chair with 5-point harness and grey PU seat cushion",
+      "Removable double tray (main tray + grey clip-on top insert)",
+      "Detachable plush toy arch with 3 hanging animals"
+    ],
+    "missing_or_flaws": [
+      "Normal light surface/utensil scratches on the removable grey tray insert (shown in side photo)"
+    ],
+    "cleaned": true,
+    "smoke_free_home": true,
+    "pet_free_home": false,
+    "delivery": ["public_meetup"],
+    "shipping": "Local pickup in Lake Hallie, WI (public location)",
+    "location": "Lake Hallie, WI",
+    "latitude": 44.9061,
+    "longitude": -91.4410,
+    "facebook_url": "",
+    "contact_email": "sales@motoreau.com",
+    "description": [
+      "Sweety Fox foldable baby high chair (Model Q1, Grey) in good used condition, complete with the removable double tray and detachable plush animal toy arch.",
+      "Cleaned and ready for use from a smoke-free home (home has pets). Features 7 height levels, 5 backrest recline angles, 3 footrest positions, a 5-point harness, an easy-to-wipe PU seat cushion, and a compact freestanding fold.",
+      "Normal light surface scratches on the removable grey tray insert from regular use (shown clearly in the side photo)."
+    ],
+    "marketplace_description": "Sweety Fox Foldable Baby High Chair with Toy Arch (Grey) — Used (Good), Lake Hallie, WI\n$100 firm. Public meetup pickup in Lake Hallie.\n\nSweety Fox Q1 foldable high chair (0–36 mo; up to 33 lb in high chair mode, 20 lb reclined). 7 height levels, 5 recline angles, 3 footrest positions, 5-point harness, wipeable grey PU seat cushion, BPA-free removable double tray (dishwasher-safe insert), and compact freestanding fold.\n\nIncludes: high chair, double tray, and detachable plush toy arch (lion, elephant, giraffe). Flaws: normal light surface scratches on the removable grey tray insert (shown in photos). Cleaned, smoke-free home (home has pets).\n\nPhotos & details: https://motoreau.com/items/sweety-fox-high-chair/\nCash/Venmo, local public meetup in Lake Hallie.",
+    "details": {
+      "Color": "Dark Grey / White",
+      "Height Positions": "7",
+      "Recline Positions": "5",
+      "Footrest Positions": "3",
+      "Harness": "5-point safety harness",
+      "Pickup": "Lake Hallie, WI (public location)"
+    },
+    "cover_photo": "01-front.jpg",
+    "photo_order": [
+      "01-front.jpg",
+      "02-side.jpg",
+      "03-back.jpg"
+    ],
+    "photo_captions": {
+      "01-front.jpg": "Front view with grey PU seat, 5-point harness, double tray, and plush toy arch",
+      "02-side.jpg": "Side profile showing recline frame, footrest, and normal light scratches on tray insert",
+      "03-back.jpg": "Rear view showing fold hinges and safety warning label"
+    },
+    "last_updated": "2026-12-21"
+  },
+  {
+    "slug": "dream-on-me-champ-jumper",
+    "published": true,
+    "item_type": "general",
+    "status": "Available",
+    "order": 2,
     "title": "Dream On Me Champ Activity Center & Jumper (Yellow)",
     "brand": "Dream On Me",
     "model": "Champ Activity Center & Jumper (402-Y)",
