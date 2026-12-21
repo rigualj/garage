@@ -1,10 +1,79 @@
 [
   {
-    "slug": "sweety-fox-high-chair",
+    "slug": "giordani-umbrella-stroller",
     "published": true,
     "item_type": "general",
     "status": "Available",
     "order": 1,
+    "title": "Giordani Jolly Lightweight Umbrella Stroller (Green)",
+    "brand": "Giordani",
+    "model": "Jolly",
+    "category": "family",
+    "category_label": "Family & Baby",
+    "condition": "used_good",
+    "condition_label": "Used — Good",
+    "price": 10,
+    "price_type": "firm",
+    "price_note": "Firm • Local public pickup",
+    "age_range": "6 months – 3 years",
+    "dimensions": "39.4 x 18.5 x 13.4 in open / 43.7 x 7.9 in folded",
+    "weight_limit": "33 lb (15 kg)",
+    "features": [
+      "Ultra-lightweight Italian travel umbrella stroller (~9.7 lb / 4.4 kg)",
+      "Compact umbrella fold — easy to toss in a trunk or carry on trips",
+      "Foldable sun canopy and 5-point safety harness",
+      "Dual front swivel wheels and rear foot-brake dual wheels",
+      "Ergonomic foam push handles"
+    ],
+    "included": [
+      "Giordani Jolly lightweight umbrella stroller with sun canopy and 5-point harness"
+    ],
+    "missing_or_flaws": [
+      "Normal light wear from travel use; everything works and folds smoothly"
+    ],
+    "cleaned": true,
+    "smoke_free_home": true,
+    "pet_free_home": false,
+    "delivery": ["public_meetup"],
+    "shipping": "Local pickup in Lake Hallie, WI (public location)",
+    "location": "Lake Hallie, WI",
+    "latitude": 44.9061,
+    "longitude": -91.4410,
+    "facebook_url": "",
+    "contact_email": "sales@motoreau.com",
+    "description": [
+      "Giordani Jolly lightweight green umbrella stroller, originally purchased locally in Italy for travel.",
+      "Ultra-light (~9.7 lb) with a compact umbrella fold, foldable sun canopy, 5-point safety harness, dual front swivel wheels, and rear wheel brakes. Rated for children 6 months up to 33 lb (15 kg).",
+      "Normal light travel wear; everything works and folds smoothly. From a smoke-free home (home has pets). Local public pickup in Lake Hallie."
+    ],
+    "marketplace_description": "Giordani Jolly Lightweight Umbrella Stroller (Green) — Used (Good), Lake Hallie, WI\n$10 firm. Public meetup pickup in Lake Hallie.\n\nLightweight Italian travel umbrella stroller (~9.7 lb), originally purchased locally in Italy. Rated for 6 months to 33 lb (15 kg) with foldable sun canopy, 5-point harness, dual front swivel wheels, rear foot brakes, and a compact umbrella fold.\n\nIncludes: complete stroller with canopy and 5-point harness. Flaws: normal light travel wear; everything works and folds smoothly. Smoke-free home (home has pets).\n\nPhotos & details: https://motoreau.com/items/giordani-umbrella-stroller/\nCash/Venmo, local public pickup in Lake Hallie.",
+    "details": {
+      "Color": "Green / Black",
+      "Stroller Weight": "~9.7 lb (4.4 kg)",
+      "Harness": "5-point safety harness",
+      "Pickup": "Lake Hallie, WI (public location)"
+    },
+    "cover_photo": "01-side.jpg",
+    "photo_order": [
+      "01-side.jpg",
+      "02-front.jpg",
+      "03-back-label.jpg",
+      "04-folded.jpg"
+    ],
+    "photo_captions": {
+      "01-side.jpg": "Side profile showing green sun canopy, foam handles, and dual wheels",
+      "02-front.jpg": "Front view showing 5-point safety harness and Giordani brand tag",
+      "03-back-label.jpg": "Rear view with safety warning label (6 months+)",
+      "04-folded.jpg": "Compact umbrella fold ready for trunk or travel"
+    },
+    "last_updated": "2026-12-21"
+  },
+  {
+    "slug": "sweety-fox-high-chair",
+    "published": true,
+    "item_type": "general",
+    "status": "Available",
+    "order": 2,
     "title": "Sweety Fox Foldable Baby High Chair with Toy Arch (Grey)",
     "brand": "Sweety Fox",
     "model": "Q1 (ASIN B07R4XL5FV)",
