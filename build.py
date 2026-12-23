@@ -28,6 +28,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -869,12 +870,18 @@ def render_page_shell(
         f'<meta property="og:title" content="{e(title)}">',
         f'<meta property="og:description" content="{e(description)}">',
         '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{e(garage.get("title") or "Motoreau")}">',
+        f'<meta name="twitter:card" content="{"summary_large_image" if og_image else "summary"}">',
+        f'<meta name="twitter:title" content="{e(title)}">',
+        f'<meta name="twitter:description" content="{e(description)}">',
     ]
     if og_image:
         og_tags.append(f'<meta property="og:image" content="{e(og_image)}">')
+        og_tags.append(f'<meta name="twitter:image" content="{e(og_image)}">')
     if og_url:
         og_tags.append(f'<meta property="og:url" content="{e(og_url)}">')
 
+    canonical_tag = f'\n  <link rel="canonical" href="{e(og_url)}">' if (og_url and not unlisted) else ""
     robots_tag = '\n  <meta name="robots" content="noindex, nofollow">' if unlisted else ""
     extra_head_block = f"\n{extra_head}" if extra_head else ""
 
@@ -962,7 +969,7 @@ def render_page_shell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{e(title)}</title>
-  <meta name="description" content="{e(description)}">{robots_tag}
+  <meta name="description" content="{e(description)}">{robots_tag}{canonical_tag}
   {"".join(og_tags)}
   <meta name="theme-color" content="#101216">
   <link rel="icon" type="image/svg+xml" href="{e(asset_prefix)}assets/favicon.svg">
@@ -1069,8 +1076,27 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
     if site_url and entries and entries[0]["photos"]:
         og_image = f'{site_url}/{entries[0]["slug"]}/{entries[0]["photos"][0]["full"]}'
 
+    org_ld = {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": garage.get("title") or "Motoreau",
+        "url": f"{site_url}/" if site_url else "https://motoreau.com/",
+        "description": garage.get("home_subhead") or garage.get("subtitle") or "Curated enthusiast vehicle showcase and photography in Wisconsin.",
+        "email": (garage.get("footer_sales_email") or "sales@motoreau.com").strip(),
+        "areaServed": ["Chippewa Falls, WI", "Eau Claire, WI", "Chippewa Valley", "Wisconsin"],
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Chippewa Falls",
+            "addressRegion": "WI",
+            "addressCountry": "US",
+        },
+    }
+    if og_image:
+        org_ld["image"] = og_image
+    extra_head = f'  <script type="application/ld+json">\n{safe_json_script(org_ld)}\n  </script>'
+
     return render_page_shell(
-        title=garage.get("title") or "Motoreau",
+        title=f"{garage.get('title') or 'Motoreau'} — Wisconsin Enthusiast Cars & Private-Party Showcase",
         description=garage.get("subtitle") or "Curated enthusiast vehicles in Wisconsin.",
         asset_prefix="",
         home_href="./",
@@ -1078,6 +1104,7 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
         body_html=grid_html,
         og_image=og_image,
         og_url=f"{site_url}/" if site_url else "",
+        extra_head=extra_head,
         has_parts=has_parts,
         active_nav="cars",
     )
@@ -2775,7 +2802,37 @@ def main() -> int:
 
     index_html = render_garage_index(garage, entries, has_parts=has_parts)
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
-    print(f"[done] Built {len(entries)} car(s), {len(part_entries)} part(s), {len(item_entries)} unlisted item(s), and /list/ into docs/")
+
+    # SEO: robots.txt & sitemap.xml (strictly excludes unlisted /items/)
+    site_url = (garage.get("site_url") or "https://motoreau.com").rstrip("/")
+    today = date.today().isoformat()
+    robots_txt = f"User-agent: *\nAllow: /\nDisallow: /items/\n\nSitemap: {site_url}/sitemap.xml\n"
+    (DOCS_DIR / "robots.txt").write_text(robots_txt, encoding="utf-8")
+
+    sitemap_urls: list[tuple[str, str, str]] = [
+        (f"{site_url}/", "1.0", "weekly"),
+        (f"{site_url}/list/", "0.8", "monthly"),
+    ]
+    for item in entries:
+        sitemap_urls.append((f"{site_url}/{item['slug']}/", "0.9", "weekly"))
+    if has_parts:
+        sitemap_urls.append((f"{site_url}/parts/", "0.6", "weekly"))
+        for item in part_entries:
+            sitemap_urls.append((f"{site_url}/parts/{item['slug']}/", "0.6", "weekly"))
+
+    url_entries = "\n".join(
+        f"  <url>\n    <loc>{e(loc)}</loc>\n    <lastmod>{today}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>"
+        for loc, prio, freq in sitemap_urls
+    )
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{url_entries}\n"
+        "</urlset>\n"
+    )
+    (DOCS_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
+    print(f"[done] Built {len(entries)} car(s), {len(part_entries)} part(s), {len(item_entries)} unlisted item(s), /list/, robots.txt, and sitemap.xml into docs/")
     return 0
 
 

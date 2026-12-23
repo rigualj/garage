@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /items/
+
+Sitemap: https://motoreau.com/sitemap.xml
