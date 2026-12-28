@@ -25,6 +25,10 @@
   "cover_photo": "jwr09868.jpg",
   "photo_order": [
     "jwr09868.jpg",
+    "s6-winter-front-3q.jpg",
+    "s6-winter-rear-3q.jpg",
+    "s6-winter-front.jpg",
+    "s6-winter-profile.jpg",
     "jww02351.jpg",
     "jww02345-2.jpg",
     "jwr09789.jpg",
@@ -79,13 +83,13 @@
   },
   "overview": [
     "Exceptionally clean 2017 Audi S6 (C7.5) Prestige finished in Daytona Gray Metallic with approximately 105k miles, located in Chippewa Falls, WI — likely one of the cleanest 105k-mile S6s you'll find, inside and out.",
-    "Two-owner vehicle with full service records. Originally owned by a tech CEO in California, it has never seen snow or salt and has always been garage kept. It is parked for the winter to preserve its condition.",
+    "Two-owner vehicle with full service records. Originally owned by a tech CEO in California, it has never been winter-driven on salted roads and has always been garage kept (stored for winter; only rolled out onto the driveway for sunset photos).",
     "Loaded Prestige spec featuring massaging seats, Night Vision assistant, lane keep assist, adaptive radar cruise control, and native Apple CarPlay — the only factory package missing is Bang & Olufsen audio. Minimally modified with only an ECS Tuning intake, X-pipe (center resonator delete), and front lip, plus both IE and Jackal Stage 1 tunes tied to the VIN."
   ],
   "highlights": [
     "2-owner car with complete 10k–100k Audi dealership service history (originally a 1-owner California car)",
     "Audi 21H7 4.0T turbo oil strainer recall completed at Audi Rocklin (78,135 mi), plus documented 40k & 80k DSG fluid and spark plug services",
-    "Never seen snow or salt — always garage kept and stored for winter",
+    "California-origin car, never winter-driven on salted roads — always garage kept and stored for winter",
     "Prestige package: massaging seats, Night Vision, lane keep assist, radar cruise control",
     "Native Apple CarPlay (only factory package missing is Bang & Olufsen)",
     "Both Integrated Engineering & Jackal Motorsports Stage 1 tunes on VIN (currently IE Stage 1 E85 — 652 hp / 760 lb-ft)",
@@ -95,7 +99,7 @@
     "No check engine lights"
   ],
   "known_flaws": [
-    "No known cosmetic or mechanical flaws — exceptionally clean inside and out for ~105k miles, no check engine lights, always garage kept, and never seen snow or salt"
+    "No known cosmetic or mechanical flaws — exceptionally clean inside and out for ~105k miles, no check engine lights, always garage kept, and never winter-driven on salted roads"
   ],
   "maintenance": [
     {
@@ -206,6 +210,10 @@
   },
   "photo_captions": {
     "jwr09868.jpg": "Front 3/4 view (passenger side) with ECS front lip",
+    "s6-winter-front-3q.jpg": "Driver-side front 3/4 at golden hour (rolled out for driveway photo shoot)",
+    "s6-winter-rear-3q.jpg": "Driver-side rear 3/4 at golden hour",
+    "s6-winter-front.jpg": "Straight-on front view with LED DRLs and ECS front lip",
+    "s6-winter-profile.jpg": "Driver-side profile against sunset",
     "jww02351.jpg": "Driver-side profile at sunrise",
     "jww02345-2.jpg": "Front view with ECS front lip",
     "jwr09789.jpg": "Rear view with LED taillights and quad exhaust",
