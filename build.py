@@ -1394,7 +1394,7 @@ def render_car_page(
     maint_html = ""
     if maint_items:
         maint_html = f"""      <section class="card section-card" id="maintenance">
-        <h2>Recent Maintenance</h2>
+        <h2>Maintenance History</h2>
         <ul class="maint-list">{"".join(maint_items)}</ul>
       </section>"""
 

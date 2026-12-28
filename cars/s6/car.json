@@ -54,8 +54,8 @@
     "Engine": "4.0L Twin-Turbo V8 (4.0T)",
     "Transmission": "7-Speed S tronic DSG",
     "Drivetrain": "quattro AWD",
-    "Exterior Color": "Daytona Gray Metallic",
-    "Interior Color": "Black Leather",
+    "Exterior Color": "Daytona Gray Pearl (LZ7S)",
+    "Interior Color": "Black Leather / Lunar Silver",
     "Owners": "2 (formerly 1-owner CA car)",
     "Accidents": "None known",
     "Keys": "2 Comfort Access Keys",
@@ -83,7 +83,8 @@
     "Loaded Prestige spec featuring massaging seats, Night Vision assistant, lane keep assist, adaptive radar cruise control, and native Apple CarPlay — the only factory package missing is Bang & Olufsen audio. Minimally modified with only an ECS Tuning intake, X-pipe (center resonator delete), and front lip, plus both IE and Jackal Stage 1 tunes tied to the VIN."
   ],
   "highlights": [
-    "2-owner car with full service records (originally a 1-owner California car)",
+    "2-owner car with complete 10k–100k Audi dealership service history (originally a 1-owner California car)",
+    "Audi 21H7 4.0T turbo oil strainer recall completed at Audi Rocklin (78,135 mi), plus documented 40k & 80k DSG fluid and spark plug services",
     "Never seen snow or salt — always garage kept and stored for winter",
     "Prestige package: massaging seats, Night Vision, lane keep assist, radar cruise control",
     "Native Apple CarPlay (only factory package missing is Bang & Olufsen)",
@@ -97,7 +98,81 @@
     "No known cosmetic or mechanical flaws — exceptionally clean inside and out for ~105k miles, no check engine lights, always garage kept, and never seen snow or salt"
   ],
   "maintenance": [
-    { "date": "Full History", "item": "Full service records included" }
+    {
+      "date": "Jan 2026",
+      "mileage": "99,484 mi",
+      "item": "Niello Audi — Engine oil & filter change, starter battery replacement, wiper blades, and state inspection"
+    },
+    {
+      "date": "Jul 2025",
+      "mileage": "96,308 mi",
+      "item": "Audi Rocklin — Drive components and fluids service"
+    },
+    {
+      "date": "Jun 2025",
+      "mileage": "95,952 mi",
+      "item": "Audi Rocklin — 100K scheduled maintenance, brake fluid service, ignition & drive components, paint service, and multi-point inspection"
+    },
+    {
+      "date": "Apr 2024",
+      "mileage": "88,046 mi",
+      "item": "Audi Rocklin — 90K scheduled maintenance, brake pads & rotors, engine oil & filter, wheel alignment, and multi-point inspection"
+    },
+    {
+      "date": "Aug 2023",
+      "mileage": "81,395 mi",
+      "item": "Audi Rocklin — Post-catalyst oxygen sensor replaced (warranty) and multi-point inspection"
+    },
+    {
+      "date": "Jul 2023",
+      "mileage": "80,939 mi",
+      "item": "Audi Rocklin — Interior & exterior body/trim parts and multi-point inspection"
+    },
+    {
+      "date": "Mar 2023",
+      "mileage": "78,135 mi",
+      "item": "Audi Rocklin — 80K scheduled maintenance + Audi Recall 21H7 (turbo oil strainer replacement), DSG transmission oil, spark plugs, brake fluid service, brake pads & rotors, cabin & fuel filters, wheel alignment & balance, and wipers"
+    },
+    {
+      "date": "Jul 2022",
+      "mileage": "71,048 mi",
+      "item": "Audi Rocklin — 70K scheduled maintenance, engine oil & filter, and multi-point inspection"
+    },
+    {
+      "date": "Oct 2021",
+      "mileage": "60,386 mi",
+      "item": "Audi Rocklin — 60K scheduled maintenance, brake fluid service, engine oil & filter, engine air & cabin filters, and multi-point inspection"
+    },
+    {
+      "date": "Sep 2020",
+      "mileage": "48,941 mi",
+      "item": "Audi Rocklin — 50K scheduled maintenance, tire rotation, and multi-point inspection"
+    },
+    {
+      "date": "May 2020",
+      "mileage": "42,262 mi",
+      "item": "Audi Rocklin — Brake pads & rotors, front heated oxygen sensor replaced (warranty), and multi-point inspection"
+    },
+    {
+      "date": "Jan 2020",
+      "mileage": "37,872 mi",
+      "item": "Audi Rocklin — 40K scheduled maintenance, DSG transmission oil, spark plugs, brake fluid flush, brake pads & rotors, engine oil & filter, cabin & fuel filters, seat belt lock (warranty), and multi-point inspection"
+    },
+    {
+      "date": "Jun 2019",
+      "mileage": "31,653 mi",
+      "item": "Audi Rocklin — 30K scheduled maintenance and Audi Campaign 90K3"
+    },
+    {
+      "date": "Aug 2018",
+      "mileage": "21,344 mi",
+      "item": "Audi Rocklin — 20K scheduled maintenance and AWD final drive assembly replaced (warranty)"
+    },
+    {
+      "date": "Sep 2017",
+      "mileage": "10,288 mi",
+      "item": "Audi Rocklin — 10K scheduled maintenance, front loudspeaker, and seat backrest frame serviced (warranty)"
+    }
   ],
   "videos": [
     {
@@ -127,7 +202,7 @@
       "Two comfort access keys"
     ],
     "not_included": [],
-    "last_updated": "2026-12-21"
+    "last_updated": "2026-12-28"
   },
   "photo_captions": {
     "jwr09868.jpg": "Front 3/4 view (passenger side) with ECS front lip",
