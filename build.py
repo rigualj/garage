@@ -518,6 +518,13 @@ IG_ICON_SVG = (
     "</svg>"
 )
 
+FB_ICON_SVG = (
+    '<svg class="social-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">'
+    '<path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 '
+    '1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>'
+    "</svg>"
+)
+
 
 def parse_instagram(raw: str) -> tuple[str, str]:
     """Accept '@handle', 'handle', or full Instagram URL; return (https_url, display_label)."""
@@ -934,11 +941,24 @@ def render_page_shell(
         cars_cls = ' class="nav-link is-active"' if active_nav == "cars" else ' class="nav-link"'
         parts_cls = ' class="nav-link is-active"' if active_nav == "parts" else ' class="nav-link"'
         list_cls = ' class="nav-link is-active"' if active_nav == "list" else ' class="nav-link"'
+        fb_site_url = safe_url(garage.get("facebook_url") or "")
         nav_items = [f'<a href="{e(home_href)}"{cars_cls}>Cars</a>']
         if has_parts:
             nav_items.append(f'<a href="{e(asset_prefix)}parts/"{parts_cls}>Parts</a>')
         nav_items.append(f'<a href="{e(asset_prefix)}list/"{list_cls}>List a Car</a>')
+        if fb_site_url:
+            nav_items.append(
+                f'<a href="{e(fb_site_url)}" class="nav-link nav-icon-link" target="_blank" '
+                f'rel="noopener noreferrer" aria-label="Motoreau on Facebook" title="Motoreau on Facebook">{FB_ICON_SVG}</a>'
+            )
         header_right = f'<nav class="header-nav" aria-label="Primary">{"".join(nav_items)}</nav>'
+
+        footer_fb_html = (
+            f'<a class="footer-social-link" href="{e(fb_site_url)}" target="_blank" '
+            f'rel="noopener noreferrer" aria-label="Motoreau on Facebook">{FB_ICON_SVG}<span>Facebook</span></a>'
+            if fb_site_url
+            else ""
+        )
 
         header_html = f"""  <header class="site-header">
     <div class="container header-inner">
@@ -948,7 +968,10 @@ def render_page_shell(
   </header>"""
         footer_html = f"""  <footer class="site-footer">
     <div class="container">
-      <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
+      <div class="footer-brand-row">
+        <div class="footer-brand">{render_brand_wordmark(garage_title)}</div>
+        {footer_fb_html}
+      </div>
       {sales_note_html}
       {listing_html}
     </div>
@@ -1093,6 +1116,9 @@ def render_garage_index(garage: dict, entries: list[dict], has_parts: bool = Fal
     }
     if og_image:
         org_ld["image"] = og_image
+    fb_site_url = safe_url(garage.get("facebook_url") or "")
+    if fb_site_url:
+        org_ld["sameAs"] = [fb_site_url]
     extra_head = f'  <script type="application/ld+json">\n{safe_json_script(org_ld)}\n  </script>'
 
     return render_page_shell(

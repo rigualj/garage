@@ -128,6 +128,10 @@ button {
 }
 
 .header-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   font-size: 0.88rem;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -136,6 +140,17 @@ button {
   border-radius: 999px;
   border: 1px solid transparent;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.header-nav .nav-icon-link {
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+}
+
+.social-icon {
+  display: block;
+  flex: none;
 }
 
 .header-nav .nav-link:hover {
@@ -158,8 +173,31 @@ button {
   font-size: 0.875rem;
 }
 
-.footer-brand {
+.footer-brand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-bottom: 8px;
+}
+
+.footer-brand {
+  margin-bottom: 0;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.footer-social-link:hover {
+  color: var(--accent);
 }
 
 .footer-brand .brand-wordmark {
