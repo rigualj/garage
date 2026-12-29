@@ -1,19 +1,19 @@
 {
   "slug": "s6",
-  "status": "Open to Offers",
-  "priority": "secondary",
+  "status": "Available",
+  "priority": "primary",
   "order": 2,
   "year": 2017,
   "make": "Audi",
   "model": "S6",
   "trim": "Prestige",
   "subtitle": "C7.5 • 4.0T Twin-Turbo V8 • Stage 1 E85 • quattro",
-  "price": null,
-  "price_text": "Open to Offers",
-  "price_note": "Serious offers in the $24k–$26k range",
-  "listing_note": "Open to offers — not actively listed, though the seller will consider serious offers in the $24,000–$26,000 range from a buyer who knows what a Stage 1 E85 C7.5 S6 is. Offers well below that range will not receive a response.",
-  "cta_empty_label": "Not Actively Listed",
-  "contact_hint": "Open to offers — serious inquiries in the $24,000–$26,000 range are welcome at sales@motoreau.com.",
+  "price": 25000,
+  "price_text": "",
+  "price_note": "Clean WI title in hand • no lien",
+  "listing_note": "",
+  "cta_empty_label": "Inquire via Email",
+  "contact_hint": "Questions or want to schedule a time to see it? Email sales@motoreau.com or message through Facebook Marketplace.",
   "mileage": 105000,
   "mileage_note": "approx.",
   "location": "Chippewa Falls, WI",
@@ -21,7 +21,7 @@
   "instagram": "",
   "contact_email": "sales@motoreau.com",
   "email_subject": "2017 Audi S6 Inquiry",
-  "email_cta_label": "Inquire via Email",
+  "email_cta_label": "Email sales@motoreau.com",
   "cover_photo": "jwr09868.jpg",
   "photo_order": [
     "jwr09868.jpg",
@@ -64,7 +64,7 @@
     "Accidents": "None known",
     "Keys": "2 Comfort Access Keys",
     "Title Status": "Clean Wisconsin title (no lien)",
-    "VIN": "Available upon request",
+    "VIN": "WAUHFBFC7HN052171",
     "Tires": "Continental DWS06",
     "Brakes": "Good",
     "Fuel Type": "E85 (currently on IE Stage 1 E85)"
@@ -82,7 +82,7 @@
     "dyno_photo": ""
   },
   "overview": [
-    "Exceptionally clean 2017 Audi S6 (C7.5) Prestige finished in Daytona Gray Metallic with approximately 105k miles, located in Chippewa Falls, WI — likely one of the cleanest 105k-mile S6s you'll find, inside and out.",
+    "Exceptionally clean 2017 Audi S6 (C7.5) Prestige finished in Daytona Gray Pearl with approximately 105k miles, located in Chippewa Falls, WI — likely one of the cleanest 105k-mile S6s you'll find, inside and out.",
     "Two-owner vehicle with full service records. Originally owned by a tech CEO in California, it has never been winter-driven on salted roads and has always been garage kept (stored for winter; only rolled out onto the driveway for sunset photos).",
     "Loaded Prestige spec featuring massaging seats, Night Vision assistant, lane keep assist, adaptive radar cruise control, and native Apple CarPlay — the only factory package missing is Bang & Olufsen audio. Minimally modified with only an ECS Tuning intake, X-pipe (center resonator delete), and front lip, plus both IE and Jackal Stage 1 tunes tied to the VIN."
   ],
@@ -188,9 +188,9 @@
   "show_mod_costs": false,
   "marketplace": {
     "listing_id": "2017-audi-s6",
-    "price_type": "open-to-offers",
-    "condition": null,
-    "cross_post": false,
+    "price_type": "obo",
+    "condition": "used_good",
+    "cross_post": true,
     "category": "vehicles",
     "body_type": "Sedan",
     "delivery": ["public_meetup"],
@@ -199,14 +199,14 @@
     "latitude": 44.9366,
     "longitude": -91.3929,
     "marketplace_title": "2017 Audi S6 Prestige — 4.0T V8 Stage 1 E85, 105k mi",
-    "marketplace_description": "",
+    "marketplace_description": "2017 Audi S6 Prestige (C7.5) — 4.0T Twin-Turbo V8, ~105,000 mi, Chippewa Falls, WI\n$25,000. Clean WI title in hand, no lien.\n\n2-owner California-origin S6 in Daytona Gray Pearl over Black leather — always garage kept, never winter-driven on salted roads, no check engine lights, 2 comfort access keys. Unbroken 10K–100K Audi dealership service history (Audi Rocklin & Niello Audi), including Audi 21H7 turbo oil strainer recall (78k), 40K & 80K DSG fluid/spark plugs, and Jan 2026 oil service & battery (99.4k).\n\nLoaded Prestige spec: massaging seats, Night Vision, HUD, 360 camera, adaptive radar cruise, lane keep, native Apple CarPlay. Minimally modded: ECS Tuning intake, X-pipe, front lip, IE & Jackal Stage 1 tunes on VIN (currently IE Stage 1 E85).\n\nFull service log, video, and 27 photos:\nhttps://motoreau.com/s6/\n\nSerious buyers only, private-party sale, as-is. Email sales@motoreau.com or message here.",
     "included_extras": [
-      "Full service records",
+      "Full 10K–100K Audi dealer service records",
       "All-weather floor mats",
       "Two comfort access keys"
     ],
     "not_included": [],
-    "last_updated": "2026-12-28"
+    "last_updated": "2026-12-29"
   },
   "photo_captions": {
     "jwr09868.jpg": "Front 3/4 view (passenger side) with ECS front lip",
