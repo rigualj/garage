@@ -70,6 +70,7 @@
     "VIN": "WAUBGAFL6EA008159",
     "Tires": "Continental DWS06",
     "Brakes": "Good (done ~16k miles ago)",
+    "Suspension": "OEM springs & dampers — unmodified factory ride height (ECS bracing & sway bars)",
     "Fuel Type": "E40 (current tune; selectable at pickup)"
   },
   "performance": {
@@ -192,7 +193,7 @@
     "not_included": [
       "Flash dongles (IE / Jackal)"
     ],
-    "last_updated": "2026-12-28"
+    "last_updated": "2026-12-30"
   },
   "photo_captions": {
     "jwr07349.jpg": "Front 3/4 view (driver side)",

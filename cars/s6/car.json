@@ -71,6 +71,7 @@
     "VIN": "WAUHFBFC7HN052171",
     "Tires": "Continental DWS06",
     "Brakes": "Good",
+    "Suspension": "OEM adaptive air suspension — unmodified factory ride height (no lowering module, links, or VCDS height mods)",
     "Fuel Type": "E85 (currently on IE Stage 1 E85)"
   },
   "performance": {
@@ -210,7 +211,7 @@
       "Two comfort access keys"
     ],
     "not_included": [],
-    "last_updated": "2026-12-29"
+    "last_updated": "2026-12-30"
   },
   "photo_captions": {
     "jwr09868.jpg": "Front 3/4 view (passenger side) with ECS front lip",
