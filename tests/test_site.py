@@ -213,6 +213,11 @@ class TestGeneratedHtmlAndAssets(unittest.TestCase):
             self.assertTrue(title, f"Empty <title> in {rel}")
             has_desc = any(m.get("name", "").lower() == "description" and m.get("content", "").strip() for m in parser.metas)
             self.assertTrue(has_desc, f"Missing meta description in {rel}")
+            has_csp = any(m.get("http-equiv", "").lower() == "content-security-policy" and "script-src" in m.get("content", "") for m in parser.metas)
+            self.assertTrue(has_csp, f"Missing Content-Security-Policy meta in {rel}")
+            expected_ref = "no-referrer" if "items" in rel.parts else "strict-origin-when-cross-origin"
+            has_ref = any(m.get("name", "").lower() == "referrer" and m.get("content", "").strip() == expected_ref for m in parser.metas)
+            self.assertTrue(has_ref, f"Missing referrer={expected_ref} meta in {rel}")
             self.assertIsNone(
                 PLACEHOLDER_RE.search(text),
                 f"Unfinished bracketed placeholder found in {rel}",

@@ -890,6 +890,26 @@ def render_page_shell(
 
     canonical_tag = f'\n  <link rel="canonical" href="{e(og_url)}">' if (og_url and not unlisted) else ""
     robots_tag = '\n  <meta name="robots" content="noindex, nofollow">' if unlisted else ""
+    referrer_val = "no-referrer" if unlisted else "strict-origin-when-cross-origin"
+    cf_token = (garage.get("cloudflare_analytics_token") or "").strip()
+    csp_script = "'self' https://static.cloudflareinsights.com" if cf_token else "'self'"
+    csp_connect = "'self' https://cloudflareinsights.com" if cf_token else "'self'"
+    csp_val = (
+        f"default-src 'self'; "
+        f"script-src {csp_script}; "
+        f"style-src 'self' 'unsafe-inline'; "
+        f"img-src 'self' data:; "
+        f"media-src 'self'; "
+        f"frame-src https://www.youtube-nocookie.com; "
+        f"connect-src {csp_connect}; "
+        f"base-uri 'self'; "
+        f"form-action 'self'; "
+        f"object-src 'none'"
+    )
+    security_meta = (
+        f'\n  <meta name="referrer" content="{referrer_val}">'
+        f'\n  <meta http-equiv="Content-Security-Policy" content="{e(csp_val)}">'
+    )
     extra_head_block = f"\n{extra_head}" if extra_head else ""
 
     footer_note = garage.get("footer_note") or ""
@@ -977,7 +997,6 @@ def render_page_shell(
     </div>
   </footer>"""
 
-    cf_token = (garage.get("cloudflare_analytics_token") or "").strip()
     cf_beacon_html = (
         f'<!-- Cloudflare Web Analytics --><script type="module" '
         f'src="https://static.cloudflareinsights.com/beacon.min.js" '
@@ -992,7 +1011,7 @@ def render_page_shell(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{e(title)}</title>
-  <meta name="description" content="{e(description)}">{robots_tag}{canonical_tag}
+  <meta name="description" content="{e(description)}">{robots_tag}{canonical_tag}{security_meta}
   {"".join(og_tags)}
   <meta name="theme-color" content="#101216">
   <link rel="icon" type="image/svg+xml" href="{e(asset_prefix)}assets/favicon.svg">
